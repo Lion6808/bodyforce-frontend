@@ -101,6 +101,22 @@ export async function fetchLastPassageTime() {
 }
 
 /**
+ * Lance la synchro Intratone (admin). Renvoie { ok, reason, nextAt } ;
+ * reason : delay (trop tôt), config (clé Render absente), render (Render refuse).
+ */
+export async function requestIntratoneSync() {
+  const { data, error } = await supabase.functions.invoke("intratone-sync-trigger", { method: "POST" });
+  if (!error) return data;
+  let message = error.message;
+  try {
+    message = (await error.context.json()).error || message;
+  } catch {
+    /* réponse sans détail */
+  }
+  throw new Error(message);
+}
+
+/**
  * Catégorie d'un passage pour les filtres et étiquettes :
  * exit (bouton poussoir), inconnu, maintenance, comite, adherent.
  */

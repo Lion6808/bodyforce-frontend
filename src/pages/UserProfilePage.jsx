@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { formatDate as formatIntl } from "../utils/dateUtils";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../supabaseClient";
+import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
 import {
   FaUser,
   FaIdCard,
@@ -521,7 +522,7 @@ export default function UserProfilePage() {
       </div>
 
       {/* Notifications */}
-      {pushStatus !== "unsupported" && (
+      {WORKOUT_REMINDER_ENABLED && pushStatus !== "unsupported" && (
         <div className="rounded-2xl border dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg mb-6">
           <div className="px-4 md:px-6 py-4 border-b dark:border-gray-700 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">

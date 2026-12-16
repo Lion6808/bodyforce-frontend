@@ -79,15 +79,15 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.1";
+const APP_VERSION = "2.14.2";
 
 const CHANGELOG = {
-  version: "2.14.1",
-  date: "Novembre 2026",
+  version: "2.14.2",
+  date: "Décembre 2026",
   changes: [
-    "Sécurité : mise à jour des bibliothèques PDF (jsPDF 4) et Excel (SheetJS 0.20.3)",
-    "Sécurité : corrections des dépendances signalées par npm audit",
-    "Emails : un envoi refusé par le service d'envoi est désormais compté en échec",
+    "Planning : bouton « Synchroniser maintenant » dans les outils (admins, une fois toutes les 10 minutes)",
+    "Intratone : la récupération des passages n'est plus lancée toutes les 5 minutes",
+    "Le rappel de fin d'entraînement à 1h30 est suspendu",
   ],
 };
 

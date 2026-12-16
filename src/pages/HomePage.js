@@ -56,6 +56,7 @@ import MemberIdentity from "../components/MemberIdentity";
 import { AccessTag } from "../components/ui";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
 
 // =============================================================================
 // SECTION 3 — Utilitaires
@@ -810,7 +811,7 @@ function HomePage() {
               )}
 
               {/* Toggle rappels push */}
-              {memberId && pushStatus !== "loading" && (
+              {WORKOUT_REMINDER_ENABLED && memberId && pushStatus !== "loading" && (
                 <div className="flex items-center gap-2 md:ml-auto">
                   {pushStatus === "active" && (
                     <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
