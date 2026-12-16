@@ -57,6 +57,7 @@ import { AccessTag } from "../components/ui";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
+import { batchEvents } from "../utils/batchEvents";
 
 // =============================================================================
 // SECTION 3 — Utilitaires
@@ -547,16 +548,18 @@ function HomePage() {
       }
     };
 
+    const batch = batchEvents(refreshRecentPresences);
     const channel = supabase
       .channel("homepage-presences")
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "presences" },
-        () => refreshRecentPresences()
+        () => batch.push(null)
       )
       .subscribe();
 
     return () => {
+      batch.cancel();
       supabase.removeChannel(channel);
     };
   }, [isAdmin]);

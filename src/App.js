@@ -63,6 +63,7 @@ const WorkoutEndPage = lazy(() => import("./pages/WorkoutEndPage"));
 
 // Styles & notifications
 import { ToastContainer, toast as showToast } from "react-toastify";
+import { batchEvents } from "./utils/batchEvents";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
@@ -79,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.2";
+const APP_VERSION = "2.14.3";
 
 const CHANGELOG = {
-  version: "2.14.2",
+  version: "2.14.3",
   date: "Décembre 2026",
   changes: [
+    "Notifications de passage regroupées en une seule quand plusieurs arrivent ensemble",
     "Planning : bouton « Synchroniser maintenant » dans les outils (admins, une fois toutes les 10 minutes)",
     "Intratone : la récupération des passages n'est plus lancée toutes les 5 minutes",
     "Le rappel de fin d'entraînement à 1h30 est suspendu",
@@ -319,69 +321,81 @@ function App() {
     dismissInstallPrompt,
   } = usePWA();
 
-  // Realtime : toast sur chaque nouveau passage badge
+  // Realtime : toast sur un nouveau passage badge, un seul toast si plusieurs arrivent ensemble
   useEffect(() => {
-    const channel = supabase
-      .channel("presences-inserts")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "presences" },
-        async (payload) => {
-          try {
-            const { badgeId, timestamp } = payload.new;
-            const time = new Date(timestamp).toLocaleTimeString("fr-FR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
+    const notifyOne = async (row) => {
+      try {
+        const { badgeId, timestamp } = row;
+        const time = new Date(timestamp).toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
 
-            // Bouton Poussoir (pas de badgeId)
-            if (!badgeId) {
-              showToast.info(`BP (Sortie) — ${time}`, { autoClose: 5000 });
-              return;
-            }
+        // Bouton Poussoir (pas de badgeId)
+        if (!badgeId) {
+          showToast.info(`BP (Sortie) à ${time}`, { autoClose: 5000 });
+          return;
+        }
 
-            // Chercher le membre par badgeId
-            let memberName = badgeId;
-            const { data: member } = await supabase
+        // Chercher le membre par badgeId
+        let memberName = badgeId;
+        const { data: member } = await supabase
+          .from("members")
+          .select("name, firstName")
+          .eq("badgeId", badgeId)
+          .maybeSingle();
+
+        if (member) {
+          memberName = `${member.firstName || ""} ${member.name || ""}`.trim();
+        } else {
+          // Fallback : chercher dans badge_history
+          const { data: bh } = await supabase
+            .from("badge_history")
+            .select("member_id")
+            .eq("badge_real_id", badgeId)
+            .order("date_attribution", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (bh?.member_id) {
+            const { data: m } = await supabase
               .from("members")
               .select("name, firstName")
-              .eq("badgeId", badgeId)
+              .eq("id", bh.member_id)
               .maybeSingle();
-
-            if (member) {
-              memberName = `${member.firstName || ""} ${member.name || ""}`.trim();
-            } else {
-              // Fallback : chercher dans badge_history
-              const { data: bh } = await supabase
-                .from("badge_history")
-                .select("member_id")
-                .eq("badge_real_id", badgeId)
-                .order("date_attribution", { ascending: false })
-                .limit(1)
-                .maybeSingle();
-              if (bh?.member_id) {
-                const { data: m } = await supabase
-                  .from("members")
-                  .select("name, firstName")
-                  .eq("id", bh.member_id)
-                  .maybeSingle();
-                if (m) {
-                  memberName = `${m.firstName || ""} ${m.name || ""}`.trim();
-                }
-              }
+            if (m) {
+              memberName = `${m.firstName || ""} ${m.name || ""}`.trim();
             }
-
-            showToast.info(`Passage : ${memberName} — ${time}`, {
-              autoClose: 5000,
-            });
-          } catch (err) {
-            console.error("Erreur toast presence:", err);
           }
         }
+
+        showToast.info(`Passage : ${memberName} à ${time}`, {
+          autoClose: 5000,
+        });
+      } catch (err) {
+        console.error("Erreur toast presence:", err);
+      }
+    };
+
+    const notifyMany = (rows) => {
+      const passages = rows.filter((r) => r.badgeId).length;
+      const exits = rows.length - passages;
+      const parts = [];
+      if (passages) parts.push(`${passages} passage${passages > 1 ? "s" : ""}`);
+      if (exits) parts.push(`${exits} sortie${exits > 1 ? "s" : ""}`);
+      showToast.info(`Synchronisation : ${parts.join(" et ")}`, { autoClose: 5000 });
+    };
+
+    const batch = batchEvents((rows) => (rows.length === 1 ? notifyOne(rows[0]) : notifyMany(rows)));
+
+    const channel = supabase
+      .channel("presences-inserts")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "presences" }, (payload) =>
+        batch.push(payload.new)
       )
       .subscribe();
 
     return () => {
+      batch.cancel();
       supabase.removeChannel(channel);
     };
   }, []);
