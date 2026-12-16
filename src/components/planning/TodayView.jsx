@@ -22,6 +22,7 @@ import {
   addDays,
   fmtDate,
   fmtDayLong,
+  fmtRelative,
   fmtTime,
   isInvalidPassage,
   passageKind,
@@ -134,6 +135,8 @@ export default function TodayView({
   loading,
   lastReceived,
   onRefresh,
+  onSync = null,
+  syncing = false,
   showExits,
   selectedWho,
   onSelectRow,
@@ -181,6 +184,11 @@ export default function TodayView({
   });
 
   const lastTodayTs = isTodayView && entries[0] ? entries[0].ts : lastReceived;
+  const lastReceivedLabel = !lastTodayTs
+    ? ""
+    : sameDay(new Date(lastTodayTs), new Date())
+      ? `Dernier passage reçu à ${fmtTime(lastTodayTs)}`
+      : `Dernier reçu : ${fmtRelative(lastTodayTs).toLowerCase()}`;
 
   // Période (semaine, mois, année) : une ligne par personne
   const periodRows = useMemo(
@@ -264,7 +272,6 @@ export default function TodayView({
           className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg px-2 pt-2 min-w-0 min-h-0 flex flex-col"
         >
           <div className="flex items-center gap-2 px-3 pt-2.5 text-sm text-gray-700 dark:text-gray-300">
-            <span className={cx("w-2 h-2 rounded-full flex-shrink-0", lastReceived ? "bg-green-600" : "bg-gray-400")} />
             <span className="flex-1 min-w-0 truncate">
               {!isDay && attendanceLoading
                 ? `${periodLabel(period, day)} · chargement…`
@@ -272,17 +279,18 @@ export default function TodayView({
                   ? `${periodLabel(period, day)} · du plus assidu au moins assidu`
                   : isTodayView
                     ? lastTodayTs
-                      ? `À jour · reçu à ${fmtTime(lastTodayTs)}`
+                      ? lastReceivedLabel
                       : "Aucun passage reçu pour l'instant"
                     : fmtDayLong(day)}
             </span>
             <button
               type="button"
-              onClick={onRefresh}
+              onClick={onSync || onRefresh}
+              disabled={syncing}
               className="flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold px-2 py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/30"
             >
-              <RefreshCw className={cx("w-4 h-4", (loading || attendanceLoading) && "animate-spin")} />
-              Actualiser
+              <RefreshCw className={cx("w-4 h-4", (syncing || loading || attendanceLoading) && "animate-spin")} />
+              {onSync ? "Synchroniser" : "Actualiser"}
             </button>
           </div>
 
@@ -450,7 +458,6 @@ export default function TodayView({
 
         {/* Fraîcheur des données */}
         <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          <span className={cx("w-2 h-2 rounded-full flex-shrink-0", lastReceived ? "bg-green-600" : "bg-gray-400")} />
           <span className="flex-1 min-w-0 truncate">
             {!isDay && attendanceLoading
               ? "Chargement…"
@@ -458,17 +465,18 @@ export default function TodayView({
               ? `${plural(totalPeople, "personne", "personnes")}, du plus assidu au moins assidu`
               : lastTodayTs
                 ? isTodayView
-                  ? `À jour · reçu à ${fmtTime(lastTodayTs)}`
+                  ? lastReceivedLabel
                   : `${plural(entries.length, "passage", "passages")} ce jour-là`
                 : "Aucun passage reçu pour l'instant"}
           </span>
           <button
             type="button"
-            onClick={onRefresh}
+            onClick={onSync || onRefresh}
+            disabled={syncing}
             className="flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold px-1 py-2"
           >
-            <RefreshCw className={cx("w-4 h-4", loading && "animate-spin")} />
-            Actualiser
+            <RefreshCw className={cx("w-4 h-4", (syncing || loading) && "animate-spin")} />
+            {onSync ? "Synchroniser" : "Actualiser"}
           </button>
         </div>
 

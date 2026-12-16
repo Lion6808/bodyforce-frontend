@@ -80,14 +80,14 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.3";
+const APP_VERSION = "2.14.4";
 
 const CHANGELOG = {
-  version: "2.14.3",
+  version: "2.14.4",
   date: "Décembre 2026",
   changes: [
     "Notifications de passage regroupées en une seule quand plusieurs arrivent ensemble",
-    "Planning : bouton « Synchroniser maintenant » dans les outils (admins, une fois toutes les 10 minutes)",
+    "Planning : bouton « Synchroniser » en haut de la liste (admins, une fois toutes les 10 minutes)",
     "Intratone : la récupération des passages n'est plus lancée toutes les 5 minutes",
     "Le rappel de fin d'entraînement à 1h30 est suspendu",
   ],

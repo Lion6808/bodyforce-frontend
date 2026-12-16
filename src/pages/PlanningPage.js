@@ -19,7 +19,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { toast } from "react-toastify";
 import { useAuth } from "../contexts/AuthContext";
+import { supabase } from "../supabaseClient";
+import { batchEvents } from "../utils/batchEvents";
 import TodayView from "../components/planning/TodayView";
 import MemberView from "../components/planning/MemberView";
 import MemberAttendance from "../components/planning/MemberAttendance";
@@ -32,9 +35,11 @@ import {
   fetchLastPassageTime,
   fetchSeen,
   fetchAttendance,
+  fmtTime,
   periodIncludesToday,
   periodLabel,
   periodRange,
+  requestIntratoneSync,
   shiftPeriod,
   sameDay,
 } from "../components/planning/planningData";
@@ -150,6 +155,44 @@ function PlanningPage() {
     }, REFRESH_MS);
     return () => clearInterval(id);
   }, [view, period, day, loadDay]);
+
+  const refresh = useCallback(
+    () => (period === "day" ? loadDay(day) : loadAttendance(period, day)),
+    [period, day, loadDay, loadAttendance]
+  );
+
+  // Passages arrivés après une synchro : un seul rechargement par lot
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
+  useEffect(() => {
+    const batch = batchEvents(() => refreshRef.current());
+    const channel = supabase
+      .channel("planning-presences")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "presences" }, () => batch.push(null))
+      .subscribe();
+    return () => {
+      batch.cancel();
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const [syncing, setSyncing] = useState(false);
+  const launchSync = async () => {
+    setSyncing(true);
+    try {
+      const res = await requestIntratoneSync();
+      if (res.ok) toast.success("Synchronisation lancée : les passages arrivent dans 3 à 8 minutes.");
+      else if (res.reason === "delay") toast.info(`Déjà lancée récemment. Prochaine possible à ${fmtTime(res.nextAt)}.`);
+      else if (res.reason === "config") toast.error("Synchronisation à la demande pas encore configurée.");
+      else toast.error("Render n'a pas confirmé le lancement de la synchronisation.");
+    } catch (e) {
+      toast.error(`Synchronisation impossible : ${e.message}`);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   // ------------------------------------------------------------------
   // Contrôle (chargé dès l'ouverture : la pastille du nombre de points)
@@ -333,7 +376,9 @@ function PlanningPage() {
               passages={passages}
               loading={dayLoading}
               lastReceived={lastReceived}
-              onRefresh={() => (period === "day" ? loadDay(day) : loadAttendance(period, day))}
+              onRefresh={refresh}
+              onSync={role === "admin" ? launchSync : null}
+              syncing={syncing}
               showExits={showExits}
               selectedWho={withAside ? effectiveWho : null}
               onSelectRow={onSelectRow}

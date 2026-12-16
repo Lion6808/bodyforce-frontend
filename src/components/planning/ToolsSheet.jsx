@@ -1,20 +1,19 @@
 // ===================================================================
 // Planning — feuille « Outils »
 // -------------------------------------------------------------------
-// État de la synchronisation Intratone et lancement à la demande (admin),
+// État de la synchronisation Intratone (lancée depuis la page Planning),
 // import d'un export Excel (admin), export Excel de la journée
 // affichée, affichage des sorties (bouton poussoir).
 // Feuille du bas sur mobile, fenêtre centrée sur grand écran.
 // ===================================================================
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { Download, RefreshCw, Upload, X } from "lucide-react";
 import { toDateString } from "../../utils/dateUtils";
 import { importPresencesFromExcel } from "./importPresences";
-import { fmtDayLong, fmtRelative, fmtTime, fullName, passageKind, isInvalidPassage, requestIntratoneSync } from "./planningData";
+import { fmtDayLong, fmtRelative, fmtTime, fullName, passageKind, isInvalidPassage } from "./planningData";
 
 const KIND_LABELS = {
   adherent: "Adhérent",
@@ -44,22 +43,6 @@ function exportDay(day, passages) {
 export default function ToolsSheet({ open, onClose, isAdmin, day, passages, lastReceived, showExits, onToggleExits, onImported }) {
   const fileRef = useRef(null);
   const closeRef = useRef(null);
-  const [syncing, setSyncing] = useState(false);
-
-  const launchSync = async () => {
-    setSyncing(true);
-    try {
-      const res = await requestIntratoneSync();
-      if (res.ok) toast.success("Synchronisation lancée : les passages arrivent dans 4 minutes environ.");
-      else if (res.reason === "delay") toast.info(`Déjà lancée récemment. Prochaine possible à ${fmtTime(res.nextAt)}.`);
-      else if (res.reason === "config") toast.error("Synchronisation à la demande pas encore configurée.");
-      else toast.error("Render n'a pas confirmé le lancement de la synchronisation.");
-    } catch (e) {
-      toast.error(`Synchronisation impossible : ${e.message}`);
-    } finally {
-      setSyncing(false);
-    }
-  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -125,15 +108,6 @@ export default function ToolsSheet({ open, onClose, isAdmin, day, passages, last
 
         {isAdmin && (
           <>
-            <button
-              type="button"
-              onClick={launchSync}
-              disabled={syncing}
-              className="w-full min-h-[48px] rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              <RefreshCw className={syncing ? "w-5 h-5 animate-spin" : "w-5 h-5"} />
-              {syncing ? "Lancement…" : "Synchroniser maintenant"}
-            </button>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
