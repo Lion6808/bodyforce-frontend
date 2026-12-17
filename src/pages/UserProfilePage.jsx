@@ -2,11 +2,12 @@
 // 🎯 "Mon profil" — design aligné onglet Admin, dark-mode & mobile OK
 // 💳 Paiements : même logique que l’admin (colonnes FR supportées)
 
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { formatDate as formatIntl } from "../utils/dateUtils";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../supabaseClient";
 import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
+import usePushSubscription from "../hooks/usePushSubscription";
 import {
   FaUser,
   FaIdCard,
@@ -25,17 +26,6 @@ import {
   FaBell,
   FaBellSlash,
 } from "react-icons/fa";
-
-const VAPID_PUBLIC_KEY = process.env.REACT_APP_VAPID_PUBLIC_KEY || "BFm-sjydQw6LfYtniSytrr9K7WU_WHzgWvj95tw7YWfchRokgQXjTwbETOWrlSJhXe9c5ohTr0Z_d4hm2JADVec";
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; i++) output[i] = rawData.charCodeAt(i);
-  return output;
-}
 
 /* -------------------------------------------
    Helpers
@@ -381,67 +371,12 @@ export default function UserProfilePage() {
   }, [payments]);
 
   // --- Push notifications ---
-  const [pushStatus, setPushStatus] = useState("loading"); // loading | unsupported | denied | inactive | active
-  const [pushLoading, setPushLoading] = useState(false);
-
-  const checkPushStatus = useCallback(async () => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !VAPID_PUBLIC_KEY) {
-      setPushStatus("unsupported");
-      return;
-    }
-    if (Notification.permission === "denied") { setPushStatus("denied"); return; }
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      setPushStatus(sub ? "active" : "inactive");
-    } catch {
-      setPushStatus("inactive");
-    }
-  }, []);
-
-  useEffect(() => { checkPushStatus(); }, [checkPushStatus]);
-
-  const handleActivatePush = async () => {
-    if (!memberId) return;
-    setPushLoading(true);
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") { setPushStatus("denied"); return; }
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
-      const { endpoint, keys } = sub.toJSON();
-      const { error: supaErr } = await supabase.from("push_subscriptions").upsert(
-        { member_id: memberId, user_id: user.id, endpoint, p256dh: keys.p256dh, auth: keys.auth },
-        { onConflict: "endpoint" }
-      );
-      if (supaErr) throw supaErr;
-      setPushStatus("active");
-    } catch (err) {
-      console.error("Push activation error:", err);
-    } finally {
-      setPushLoading(false);
-    }
-  };
-
-  const handleDeactivatePush = async () => {
-    setPushLoading(true);
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      if (sub) {
-        await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
-        await sub.unsubscribe();
-      }
-      setPushStatus("inactive");
-    } catch (err) {
-      console.error("Push deactivation error:", err);
-    } finally {
-      setPushLoading(false);
-    }
-  };
+  const {
+    status: pushStatus,
+    busy: pushLoading,
+    activate: handleActivatePush,
+    deactivate: handleDeactivatePush,
+  } = usePushSubscription({ memberId, userId: user?.id });
 
   return (
     <div className="p-4 md:p-6 text-gray-900 dark:text-gray-100">

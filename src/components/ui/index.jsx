@@ -10,12 +10,13 @@
 // AccessTag   : passage accepté (coche verte) ou refusé (étiquette rouge) par le lecteur
 // SyncButton  : bouton bleu plein « Synchroniser » (accueil et Planning),
 //               « Synchronisation en cours » quand un run tourne
+// PushBell    : cloche d'abonnement de l'appareil aux notifications push
 //
 // Design repris à l'identique des pages existantes (voir tones.js).
 // Les tuiles cliquables sont accessibles au clavier (Entrée / Espace).
 // ===================================================================
 
-import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
+import { Bell, BellOff, CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { keyboardClickable } from "../../utils/a11y";
 import { getTone } from "./tones";
 
@@ -217,6 +218,42 @@ export function SyncButton({ onClick, busy = false, disabled = false, running = 
     >
       <RefreshCw className={cx("w-4 h-4", (busy || running) && "animate-spin")} aria-hidden="true" />
       {running ? "Synchronisation en cours" : label}
+    </button>
+  );
+}
+
+// -------------------------------------------------------------------
+// PushBell — notifications push sur cet appareil (usePushSubscription)
+// Masquée si le navigateur ne sait pas les recevoir (iPhone : appli ajoutée
+// à l'écran d'accueil nécessaire).
+// -------------------------------------------------------------------
+export function PushBell({ status, busy = false, onActivate, onDeactivate, what = "les notifications", className = "" }) {
+  if (status === "loading" || status === "unsupported") return null;
+  const active = status === "active";
+  const denied = status === "denied";
+  const title = denied
+    ? "Notifications bloquées dans les réglages du navigateur ou du téléphone"
+    : active
+      ? `Désactiver ${what} sur cet appareil`
+      : `Activer ${what} sur cet appareil`;
+  const Icon = denied ? BellOff : Bell;
+  return (
+    <button
+      type="button"
+      onClick={active ? onDeactivate : onActivate}
+      disabled={busy || denied}
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      className={cx(
+        "flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-colors disabled:opacity-50",
+        active
+          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400"
+          : "bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400",
+        className
+      )}
+    >
+      <Icon className={cx("w-4 h-4", active && "fill-current")} aria-hidden="true" />
     </button>
   );
 }

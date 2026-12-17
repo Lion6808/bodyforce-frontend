@@ -152,7 +152,7 @@ self.addEventListener("activate", (event) => {
 });
 
 // ------------------------------------------------------------
-// Push notifications — rappel fin d'entraînement
+// Push notifications : bilan de synchro (comité), rappel fin d'entraînement
 // ------------------------------------------------------------
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
@@ -162,6 +162,7 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       data: data.data || {},
+      tag: data.tag,
       requireInteraction: true,
     })
   );
@@ -169,11 +170,11 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const { badgeId, timestamp } = event.notification.data || {};
+  const { badgeId, timestamp, url: target } = event.notification.data || {};
   const url =
     badgeId && timestamp
       ? `/workout-end?badgeId=${encodeURIComponent(badgeId)}&ts=${encodeURIComponent(timestamp)}`
-      : "/";
+      : target || "/";
 
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {

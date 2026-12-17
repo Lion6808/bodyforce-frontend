@@ -81,12 +81,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.8";
+const APP_VERSION = "2.14.9";
 
 const CHANGELOG = {
-  version: "2.14.8",
+  version: "2.14.9",
   date: "Décembre 2026",
   changes: [
+    "Cloche dans « Derniers passages » : bilan de synchronisation et derniers passages en notification, même appli fermée",
     "« Synchronisation en cours » affiché sur le bouton de tous les admins pendant une synchro",
     "Bouton « Synchroniser » plus visible (bleu plein) sur l'accueil et le Planning",
     "Synchronisation lancée par le bouton : une notification de bilan à la fin (passages, sorties, refus ou échec)",

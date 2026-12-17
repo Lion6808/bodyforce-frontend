@@ -14,7 +14,7 @@
 //   - Composant Avatar reutilisable pour l'affichage des photos/initiales
 // =============================================================================
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { parseISO, format } from "date-fns";
 import { fr } from "date-fns/locale";
 import {
@@ -29,16 +29,6 @@ import useMemberPhotos from "../hooks/useMemberPhotos";
 import { SkeletonPulse, SkeletonListItem } from "../components/home/HomeSkeletons";
 import { AdminMotivationWidgets } from "../components/home/AdminMotivationWidgets";
 
-const VAPID_PUBLIC_KEY = process.env.REACT_APP_VAPID_PUBLIC_KEY || "BFm-sjydQw6LfYtniSytrr9K7WU_WHzgWvj95tw7YWfchRokgQXjTwbETOWrlSJhXe9c5ohTr0Z_d4hm2JADVec";
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; i++) output[i] = rawData.charCodeAt(i);
-  return output;
-}
 import {
   BarChart,
   Bar,
@@ -53,12 +43,13 @@ import { supabaseServices, supabase } from "../supabaseClient";
 import { keyboardClickable } from "../utils/a11y";
 import { useAuth } from "../contexts/AuthContext";
 import MemberIdentity from "../components/MemberIdentity";
-import { AccessTag, SyncButton } from "../components/ui";
+import { AccessTag, PushBell, SyncButton } from "../components/ui";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
 import { batchEvents } from "../utils/batchEvents";
 import useIntratoneSync from "../hooks/useIntratoneSync";
+import usePushSubscription from "../hooks/usePushSubscription";
 
 // =============================================================================
 // SECTION 3 — Utilitaires
@@ -120,79 +111,15 @@ function HomePage() {
   // 5.1 — State
   // ---------------------------------------------------------------------------
 
-  // Push notifications
-  const [pushStatus, setPushStatus]   = useState("loading");
-  const [pushLoading, setPushLoading] = useState(false);
-
   const memberId = memberCtx?.id ?? null;
 
-  const checkPushStatus = useCallback(async () => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !VAPID_PUBLIC_KEY) {
-      setPushStatus("unsupported"); return;
-    }
-    if (Notification.permission === "denied") { setPushStatus("denied"); return; }
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      setPushStatus(sub ? "active" : "inactive");
-    } catch { setPushStatus("inactive"); }
-  }, []);
-
-  useEffect(() => { checkPushStatus(); }, [checkPushStatus]);
-
-  const handleActivatePush = async () => {
-    if (!memberId || !user?.id) return;
-    setPushLoading(true);
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") { setPushStatus("denied"); return; }
-      const reg = await navigator.serviceWorker.ready;
-
-      // Désinscrire toute subscription existante pour éviter les conflits
-      const existing = await reg.pushManager.getSubscription();
-      if (existing) await existing.unsubscribe();
-
-      const appKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: appKey,
-      });
-      const { endpoint, keys } = sub.toJSON();
-      const { error: supaErr } = await supabase
-        .from("push_subscriptions")
-        .upsert(
-          { member_id: memberId, user_id: user.id, endpoint, p256dh: keys.p256dh, auth: keys.auth },
-          { onConflict: "endpoint" }
-        );
-      if (supaErr) throw supaErr;
-      setPushStatus("active");
-    } catch (err) {
-      if (err.name === "AbortError") {
-        toast.error("Activation impossible. Sur Brave : brave://settings/privacy → activer 'Use Google services for push messaging'. Sinon, utilise l'appli mobile.", { autoClose: 8000 });
-      } else {
-        console.error("Push activation:", err);
-      }
-    } finally {
-      setPushLoading(false);
-    }
-  };
-
-  const handleDeactivatePush = async () => {
-    setPushLoading(true);
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      if (sub) {
-        await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
-        await sub.unsubscribe();
-      }
-      setPushStatus("inactive");
-    } catch (err) {
-      console.error("Push deactivation:", err);
-    } finally {
-      setPushLoading(false);
-    }
-  };
+  // Push notifications (rappel de fin d'entraînement, bilan de synchro pour le comité)
+  const {
+    status: pushStatus,
+    busy: pushLoading,
+    activate: handleActivatePush,
+    deactivate: handleDeactivatePush,
+  } = usePushSubscription({ memberId, userId: user?.id });
 
   // Flags de chargement par section
   const [loading, setLoading] = useState({
@@ -1082,6 +1009,15 @@ function HomePage() {
               </h2>
               <div className="flex flex-wrap items-center gap-2">
                 <SyncButton onClick={launchSync} disabled={syncing} busy={syncing} running={syncRunning} />
+                {memberId && (
+                  <PushBell
+                    status={pushStatus}
+                    busy={pushLoading}
+                    onActivate={handleActivatePush}
+                    onDeactivate={handleDeactivatePush}
+                    what="le bilan de synchronisation"
+                  />
+                )}
                 {!loading.presences && recentPresences.length > 0 && (
                   <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                     {recentPresences.length} récents
