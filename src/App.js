@@ -59,7 +59,6 @@ const InvitationsPage = lazy(() => import("./pages/InvitationsPage"));
 const InvitationSignupPage = lazy(() => import("./pages/InvitationSignupPage"));
 const MemberFormPage = lazy(() => import("./pages/MemberFormPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
-const EmailPage = lazy(() => import("./pages/EmailPage"));
 const WorkoutEndPage = lazy(() => import("./pages/WorkoutEndPage"));
 
 // Styles & notifications
@@ -81,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.9";
+const APP_VERSION = "2.14.10";
 
 const CHANGELOG = {
-  version: "2.14.9",
+  version: "2.14.10",
   date: "Décembre 2026",
   changes: [
+    "Page « Emails » retirée (l'envoi ne fonctionnait plus depuis juillet)",
     "Cloche dans « Derniers passages » : bilan de synchronisation et derniers passages en notification, même appli fermée",
     "« Synchronisation en cours » affiché sur le bouton de tous les admins pendant une synchro",
     "Bouton « Synchroniser » plus visible (bleu plein) sur l'accueil et le Planning",
@@ -275,7 +275,6 @@ function AppRoutes() {
                   <Route path="/payments" element={<PaymentsPage />} />
                   <Route path="/statistics" element={<StatisticsPage />} />
                   <Route path="/reports" element={<ReportsPage />} />
-                  <Route path="/emails" element={<EmailPage />} />
                   <Route path="/admin/users" element={<UserManagementPage />} />
                   <Route path="/invitations" element={<InvitationsPage />} />
                 </>

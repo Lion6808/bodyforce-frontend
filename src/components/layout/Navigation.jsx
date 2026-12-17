@@ -17,7 +17,6 @@ import {
   FaAngleDoubleLeft,
   FaAngleDoubleRight,
   FaClipboardList,
-  FaPaperPlane,
   FaComments,
   FaEllipsisH,
   FaFilePdf,
@@ -50,7 +49,6 @@ export const getBottomNavTabs = (isAdmin) => {
 export const getMoreMenuItems = () => [
   { id: "statistics", name: "Statistiques", path: "/statistics", icon: FaChartBar, color: "text-blue-500" },
   { id: "reports", name: "Rapports PDF", path: "/reports", icon: FaFilePdf, color: "text-red-500" },
-  { id: "emails", name: "Emails", path: "/emails", icon: FaPaperPlane, color: "text-emerald-500" },
   { id: "messages", name: "Messages", path: "/messages", icon: FaComments, color: "text-sky-500" },
   { id: "invitations", name: "Invitations", path: "/invitations", icon: FaUserPlus, color: "text-orange-500" },
 ];
@@ -70,7 +68,6 @@ export const getMenuItems = (isAdmin, isDesktop = false) => [
         { path: "/payments", icon: FaCreditCard, label: "Paiements" },
         { path: "/statistics", icon: FaChartBar, label: "Statistiques" },
         { path: "/reports", icon: FaFilePdf, label: "Rapports PDF" },
-        { path: "/emails", icon: FaPaperPlane, label: "Emails" },
         { path: "/invitations", icon: FaUserPlus, label: "Invitations" },
         { path: "/messages", icon: FaComments, label: "Messages" },
         // Reserve au desktop : absent du menu mobile
