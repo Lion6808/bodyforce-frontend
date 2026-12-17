@@ -23,8 +23,8 @@ backend **v2.8.1** et frontend **v2.14.1** sont sur `master` et déployés sur R
    les `.npmrc` (utilisateur, projet, global) et conclure : proxy/miroir d'entreprise, audit désactivé,
    `npm install` jamais lancé, ou failles récentes. Si l'audit est désactivé ou bloqué, proposer
    comment le rétablir.
-3. **Vérifier la prod Render** : la page de connexion affiche `v2.14.1` ; envoi d'emails OK (backend
-   2.8.1 : resend 6, sqlite3 6) ; export PDF et Excel OK.
+3. **Vérifier la prod Render** : export PDF et Excel OK. (L'envoi d'e-mails n'est plus à tester :
+   page « Emails » et serveur Express retirés le 17/12/2026, backend 2.10.0.)
 4. **Tester la branche `vite-migration`** avec le `.env` Supabase (checklist section 6 du journal) :
    `git switch vite-migration`, `npm.cmd install`, `npm.cmd start`, puis connexion, pages principales,
    PDF, Excel, photo. Si tout est OK et que Lionel valide : fusion dans `master` + push
@@ -35,7 +35,7 @@ backend **v2.8.1** et frontend **v2.14.1** sont sur `master` et déployés sur R
 ## 🎯 Ce dossier
 
 Application React (PWA) de gestion de club de sport BodyForce.
-- Interface **admin** : dashboard, membres, paiements, stats, messagerie, emails
+- Interface **admin** : dashboard, membres, paiements, stats, messagerie
 - Interface **membre** : consultation données personnelles, présences, messages
 - PWA mobile-first avec support offline (Workbox)
 
@@ -60,7 +60,7 @@ src/
 │   ├── memberForm/         # CameraModal, MemberFormParts, tabs/ (un fichier par onglet)
 │   ├── home/ statistics/   # Sous-composants de l'accueil et des statistiques
 │   └── MembersOverview, ActiveMembersSummary, MemberStatusPills…
-├── services/               # messagesService, emailService
+├── services/               # messagesService
 └── utils/
     ├── memberRules.js      # ⭐ SOURCE UNIQUE actif / expiré / compteurs (alignée SQL)
     ├── memberTypes.js      # Types adherent / comite / maintenance + étiquette
@@ -89,7 +89,6 @@ src/
 | `StatisticsPage.js` | Stats avancées, heatmap, comparaison N vs N-1 |
 | `PlanningPage.js` | Planning présences avec badge_history |
 | `PaymentsPage.js` | Gestion paiements |
-| `EmailPage.js` | Envoi emails groupés (Resend API) |
 | `InvitationSignupPage.js` | Création compte membre via token |
 
 ---
