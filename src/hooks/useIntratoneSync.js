@@ -10,7 +10,7 @@ export default function useIntratoneSync() {
     setSyncing(true);
     try {
       const res = await requestIntratoneSync();
-      if (res.ok) toast.success("Synchronisation lancée : les passages arrivent dans 3 à 8 minutes.");
+      if (res.ok) toast.success("Synchronisation lancée : le bilan s'affichera à la fin, dans 8 à 9 minutes.");
       else if (res.reason === "delay") toast.info(`Déjà lancée récemment. Prochaine possible à ${fmtTime(res.nextAt)}.`);
       else if (res.reason === "config") toast.error("Synchronisation à la demande pas encore configurée.");
       else toast.error("Render n'a pas confirmé le lancement de la synchronisation.");

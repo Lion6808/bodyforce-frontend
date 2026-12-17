@@ -21,7 +21,7 @@
 // SECTION 1 — Imports
 // =============================================================================
 
-import React, { useState, useEffect, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -80,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.5";
+const APP_VERSION = "2.14.6";
 
 const CHANGELOG = {
-  version: "2.14.5",
+  version: "2.14.6",
   date: "Décembre 2026",
   changes: [
+    "Synchronisation lancée par le bouton : une notification de bilan à la fin (passages, sorties, refus ou échec)",
     "Accueil : bouton « Synchroniser » dans le widget des derniers passages (admins)",
     "Notifications de passage regroupées en une seule quand plusieurs arrivent ensemble",
     "Planning : bouton « Synchroniser » en haut de la liste (admins, une fois toutes les 10 minutes)",
@@ -309,7 +310,7 @@ function AppRoutes() {
 
 /** Composant racine : routing de premier niveau, realtime toasts, PWA, version */
 function App() {
-  const { user, loading } = useAuth();
+  const { user, role, loading } = useAuth();
   const [showChangelog, setShowChangelog] = useState(false);
 
   const {
@@ -321,6 +322,57 @@ function App() {
     showInstallPrompt,
     dismissInstallPrompt,
   } = usePWA();
+
+  // Synchro Intratone (admins) : bilan en fin de run lancé par le bouton, et pas de
+  // toast par lecture tant qu'un run est en cours (ligne intratone_sync, realtime)
+  const syncStatusRef = useRef(null);
+  useEffect(() => {
+    syncStatusRef.current = null;
+    if (!user || role !== "admin") return;
+    let alive = true;
+
+    const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
+    const notifySyncResult = (row) => {
+      if (!row.run_ok) {
+        showToast.error(`Synchronisation échouée : ${row.run_error || "erreur inconnue"}`, { autoClose: 10000 });
+        return;
+      }
+      const parts = [];
+      if (row.run_passages) parts.push(plural(row.run_passages, "passage"));
+      if (row.run_sorties) parts.push(plural(row.run_sorties, "sortie"));
+      if (row.run_refus) parts.push(`${row.run_refus} refus`);
+      showToast.success(
+        parts.length ? `Synchronisation terminée : ${parts.join(", ")}` : "Synchronisation terminée : aucun nouveau passage",
+        { autoClose: 8000 }
+      );
+    };
+
+    supabase
+      .from("intratone_sync")
+      .select("run_started_at, run_finished_at")
+      .eq("id", 1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive && data && !syncStatusRef.current) syncStatusRef.current = data;
+      });
+
+    const channel = supabase
+      .channel("intratone-sync-status")
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "intratone_sync" }, (payload) => {
+        const prev = syncStatusRef.current;
+        const row = payload.new;
+        syncStatusRef.current = row;
+        if (row.run_manual && row.run_finished_at && row.run_finished_at !== prev?.run_finished_at) {
+          notifySyncResult(row);
+        }
+      })
+      .subscribe();
+
+    return () => {
+      alive = false;
+      supabase.removeChannel(channel);
+    };
+  }, [user, role]);
 
   // Realtime : toast sur un nouveau passage badge, un seul toast si plusieurs arrivent ensemble
   useEffect(() => {
@@ -388,11 +440,18 @@ function App() {
 
     const batch = batchEvents((rows) => (rows.length === 1 ? notifyOne(rows[0]) : notifyMany(rows)));
 
+    // Run de synchro en cours (vu par les admins) : le bilan de fin remplace ces toasts.
+    // Au-delà de 15 minutes, le run est considéré comme interrompu.
+    const syncRunning = () => {
+      const s = syncStatusRef.current;
+      return !!s?.run_started_at && !s.run_finished_at && Date.now() - new Date(s.run_started_at).getTime() < 15 * 60 * 1000;
+    };
+
     const channel = supabase
       .channel("presences-inserts")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "presences" }, (payload) =>
-        batch.push(payload.new)
-      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "presences" }, (payload) => {
+        if (!syncRunning()) batch.push(payload.new);
+      })
       .subscribe();
 
     return () => {
