@@ -137,6 +137,7 @@ export default function TodayView({
   onRefresh,
   onSync = null,
   syncing = false,
+  syncRunning = false,
   showExits,
   selectedWho,
   onSelectRow,
@@ -286,6 +287,7 @@ export default function TodayView({
             <SyncButton
               onClick={onSync || onRefresh}
               disabled={syncing}
+              running={syncRunning}
               busy={syncing || loading || attendanceLoading}
               label={onSync ? "Synchroniser" : "Actualiser"}
             />
@@ -469,6 +471,7 @@ export default function TodayView({
           <SyncButton
             onClick={onSync || onRefresh}
             disabled={syncing}
+            running={syncRunning}
             busy={syncing || loading}
             label={onSync ? "Synchroniser" : "Actualiser"}
           />

@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { fmtTime, requestIntratoneSync } from "../components/planning/planningData";
+import { useSyncStatus } from "../contexts/SyncStatusContext";
 
 export default function useIntratoneSync() {
   const [syncing, setSyncing] = useState(false);
+  const { running } = useSyncStatus();
 
   const launchSync = async () => {
     setSyncing(true);
@@ -21,5 +23,5 @@ export default function useIntratoneSync() {
     }
   };
 
-  return { syncing, launchSync };
+  return { syncing, running, launchSync };
 }

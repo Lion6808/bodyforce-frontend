@@ -176,7 +176,7 @@ function PlanningPage() {
     };
   }, []);
 
-  const { syncing, launchSync } = useIntratoneSync();
+  const { syncing, running: syncRunning, launchSync } = useIntratoneSync();
 
   // ------------------------------------------------------------------
   // Contrôle (chargé dès l'ouverture : la pastille du nombre de points)
@@ -363,6 +363,7 @@ function PlanningPage() {
               onRefresh={refresh}
               onSync={role === "admin" ? launchSync : null}
               syncing={syncing}
+              syncRunning={syncRunning}
               showExits={showExits}
               selectedWho={withAside ? effectiveWho : null}
               onSelectRow={onSelectRow}

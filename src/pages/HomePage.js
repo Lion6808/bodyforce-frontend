@@ -113,7 +113,7 @@ const fetchShortBadgeNumbers = async (badgeIds) => {
 function HomePage() {
   const { user, role, userMemberData: memberCtx } = useAuth();
   const isAdmin = (role || "").toLowerCase() === "admin";
-  const { syncing, launchSync } = useIntratoneSync();
+  const { syncing, running: syncRunning, launchSync } = useIntratoneSync();
   const navigate = useNavigate();
 
   // ---------------------------------------------------------------------------
@@ -1081,7 +1081,7 @@ function HomePage() {
                 Derniers passages
               </h2>
               <div className="flex flex-wrap items-center gap-2">
-                <SyncButton onClick={launchSync} disabled={syncing} busy={syncing} />
+                <SyncButton onClick={launchSync} disabled={syncing} busy={syncing} running={syncRunning} />
                 {!loading.presences && recentPresences.length > 0 && (
                   <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                     {recentPresences.length} récents

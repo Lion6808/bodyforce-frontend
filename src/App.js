@@ -33,6 +33,7 @@ import {
 import { FaBars, FaDownload } from "react-icons/fa";
 import { supabase } from "./supabaseClient";
 import { useAuth } from "./contexts/AuthContext";
+import { SyncStatusContext, isSyncRunning } from "./contexts/SyncStatusContext";
 
 // Composant de header (léger, chargé immédiatement)
 import NotificationBell from "./components/NotificationBell";
@@ -80,12 +81,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.7";
+const APP_VERSION = "2.14.8";
 
 const CHANGELOG = {
-  version: "2.14.7",
+  version: "2.14.8",
   date: "Décembre 2026",
   changes: [
+    "« Synchronisation en cours » affiché sur le bouton de tous les admins pendant une synchro",
     "Bouton « Synchroniser » plus visible (bleu plein) sur l'accueil et le Planning",
     "Synchronisation lancée par le bouton : une notification de bilan à la fin (passages, sorties, refus ou échec)",
     "Accueil : bouton « Synchroniser » dans le widget des derniers passages (admins)",
@@ -327,8 +329,11 @@ function App() {
   // Synchro Intratone (admins) : bilan en fin de run lancé par le bouton, et pas de
   // toast par lecture tant qu'un run est en cours (ligne intratone_sync, realtime)
   const syncStatusRef = useRef(null);
+  const [syncStatus, setSyncStatus] = useState(null);
+  const [syncNow, setSyncNow] = useState(() => Date.now());
   useEffect(() => {
     syncStatusRef.current = null;
+    setSyncStatus(null);
     if (!user || role !== "admin") return;
     let alive = true;
 
@@ -350,11 +355,15 @@ function App() {
 
     supabase
       .from("intratone_sync")
-      .select("run_started_at, run_finished_at")
+      .select("last_requested_at, run_started_at, run_finished_at")
       .eq("id", 1)
       .maybeSingle()
       .then(({ data }) => {
-        if (alive && data && !syncStatusRef.current) syncStatusRef.current = data;
+        if (alive && data && !syncStatusRef.current) {
+          syncStatusRef.current = data;
+          setSyncStatus(data);
+          setSyncNow(Date.now());
+        }
       });
 
     const channel = supabase
@@ -363,6 +372,8 @@ function App() {
         const prev = syncStatusRef.current;
         const row = payload.new;
         syncStatusRef.current = row;
+        setSyncStatus(row);
+        setSyncNow(Date.now());
         if (row.run_manual && row.run_finished_at && row.run_finished_at !== prev?.run_finished_at) {
           notifySyncResult(row);
         }
@@ -374,6 +385,15 @@ function App() {
       supabase.removeChannel(channel);
     };
   }, [user, role]);
+
+  // « Synchronisation en cours » sur les boutons de tous les admins ; le minuteur fait
+  // expirer un run interrompu (voir isSyncRunning)
+  const syncRunning = isSyncRunning(syncStatus, syncNow);
+  useEffect(() => {
+    if (!syncRunning) return;
+    const id = setInterval(() => setSyncNow(Date.now()), 20000);
+    return () => clearInterval(id);
+  }, [syncRunning]);
 
   // Realtime : toast sur un nouveau passage badge, un seul toast si plusieurs arrivent ensemble
   useEffect(() => {
@@ -443,15 +463,10 @@ function App() {
 
     // Run de synchro en cours (vu par les admins) : le bilan de fin remplace ces toasts.
     // Au-delà de 15 minutes, le run est considéré comme interrompu.
-    const syncRunning = () => {
-      const s = syncStatusRef.current;
-      return !!s?.run_started_at && !s.run_finished_at && Date.now() - new Date(s.run_started_at).getTime() < 15 * 60 * 1000;
-    };
-
     const channel = supabase
       .channel("presences-inserts")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "presences" }, (payload) => {
-        if (!syncRunning()) batch.push(payload.new);
+        if (!isSyncRunning(syncStatusRef.current)) batch.push(payload.new);
       })
       .subscribe();
 
@@ -479,6 +494,7 @@ function App() {
   }
 
   return (
+    <SyncStatusContext.Provider value={{ running: syncRunning }}>
     <Router>
       {/* Routes de premier niveau */}
       <Suspense fallback={<PageFallback />}>
@@ -550,6 +566,7 @@ function App() {
         </button>
       </div>
     </Router>
+    </SyncStatusContext.Provider>
   );
 }
 
