@@ -58,6 +58,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
 import { batchEvents } from "../utils/batchEvents";
+import useIntratoneSync from "../hooks/useIntratoneSync";
+import { RefreshCw } from "lucide-react";
 
 // =============================================================================
 // SECTION 3 — Utilitaires
@@ -112,6 +114,7 @@ const fetchShortBadgeNumbers = async (badgeIds) => {
 function HomePage() {
   const { user, role, userMemberData: memberCtx } = useAuth();
   const isAdmin = (role || "").toLowerCase() === "admin";
+  const { syncing, launchSync } = useIntratoneSync();
   const navigate = useNavigate();
 
   // ---------------------------------------------------------------------------
@@ -1074,11 +1077,20 @@ function HomePage() {
 
           {/* --- Liste des derniers passages (Realtime) --- */}
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6 border border-gray-100 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Derniers passages
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={launchSync}
+                  disabled={syncing}
+                  className="flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 px-2 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/30 disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+                  Synchroniser
+                </button>
                 {!loading.presences && recentPresences.length > 0 && (
                   <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                     {recentPresences.length} récents

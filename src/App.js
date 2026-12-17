@@ -80,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.4";
+const APP_VERSION = "2.14.5";
 
 const CHANGELOG = {
-  version: "2.14.4",
+  version: "2.14.5",
   date: "Décembre 2026",
   changes: [
+    "Accueil : bouton « Synchroniser » dans le widget des derniers passages (admins)",
     "Notifications de passage regroupées en une seule quand plusieurs arrivent ensemble",
     "Planning : bouton « Synchroniser » en haut de la liste (admins, une fois toutes les 10 minutes)",
     "Intratone : la récupération des passages n'est plus lancée toutes les 5 minutes",
