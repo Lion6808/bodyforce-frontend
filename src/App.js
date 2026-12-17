@@ -80,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.6";
+const APP_VERSION = "2.14.7";
 
 const CHANGELOG = {
-  version: "2.14.6",
+  version: "2.14.7",
   date: "Décembre 2026",
   changes: [
+    "Bouton « Synchroniser » plus visible (bleu plein) sur l'accueil et le Planning",
     "Synchronisation lancée par le bouton : une notification de bilan à la fin (passages, sorties, refus ou échec)",
     "Accueil : bouton « Synchroniser » dans le widget des derniers passages (admins)",
     "Notifications de passage regroupées en une seule quand plusieurs arrivent ensemble",

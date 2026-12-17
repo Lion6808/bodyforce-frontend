@@ -8,12 +8,13 @@
 // Skeleton    : bloc de chargement animé
 // EmptyState  : message « aucune donnée »
 // AccessTag   : passage accepté (coche verte) ou refusé (étiquette rouge) par le lecteur
+// SyncButton  : bouton bleu plein « Synchroniser » (accueil et Planning)
 //
 // Design repris à l'identique des pages existantes (voir tones.js).
 // Les tuiles cliquables sont accessibles au clavier (Entrée / Espace).
 // ===================================================================
 
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { keyboardClickable } from "../../utils/a11y";
 import { getTone } from "./tones";
 
@@ -193,5 +194,27 @@ export function AccessTag({ refused = false, className = "" }) {
       <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
       Refusé
     </span>
+  );
+}
+
+// -------------------------------------------------------------------
+// SyncButton — lancement de la synchro Intratone (ou rechargement)
+// -------------------------------------------------------------------
+export function SyncButton({ onClick, busy = false, disabled = false, label = "Synchroniser", className = "" }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cx(
+        "flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold",
+        "bg-blue-600 text-white shadow-md shadow-blue-600/30 hover:bg-blue-700 active:scale-95 transition",
+        "disabled:opacity-60 disabled:active:scale-100",
+        className
+      )}
+    >
+      <RefreshCw className={cx("w-4 h-4", busy && "animate-spin")} aria-hidden="true" />
+      {label}
+    </button>
   );
 }

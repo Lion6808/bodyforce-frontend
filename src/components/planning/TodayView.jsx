@@ -8,8 +8,8 @@
 // ===================================================================
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
-import { AccessTag } from "../ui";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AccessTag, SyncButton } from "../ui";
 import MemberIdentity from "../MemberIdentity";
 import { keyboardClickable } from "../../utils/a11y";
 import DayCalendar from "./DayCalendar";
@@ -283,15 +283,12 @@ export default function TodayView({
                       : "Aucun passage reçu pour l'instant"
                     : fmtDayLong(day)}
             </span>
-            <button
-              type="button"
+            <SyncButton
               onClick={onSync || onRefresh}
               disabled={syncing}
-              className="flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold px-2 py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/30"
-            >
-              <RefreshCw className={cx("w-4 h-4", (syncing || loading || attendanceLoading) && "animate-spin")} />
-              {onSync ? "Synchroniser" : "Actualiser"}
-            </button>
+              busy={syncing || loading || attendanceLoading}
+              label={onSync ? "Synchroniser" : "Actualiser"}
+            />
           </div>
 
           <div
@@ -469,15 +466,12 @@ export default function TodayView({
                   : `${plural(entries.length, "passage", "passages")} ce jour-là`
                 : "Aucun passage reçu pour l'instant"}
           </span>
-          <button
-            type="button"
+          <SyncButton
             onClick={onSync || onRefresh}
             disabled={syncing}
-            className="flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold px-1 py-2"
-          >
-            <RefreshCw className={cx("w-4 h-4", (syncing || loading) && "animate-spin")} />
-            {onSync ? "Synchroniser" : "Actualiser"}
-          </button>
+            busy={syncing || loading}
+            label={onSync ? "Synchroniser" : "Actualiser"}
+          />
         </div>
 
         {/* Résumé */}

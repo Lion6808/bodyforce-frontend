@@ -1,6 +1,6 @@
 {
   "name": "bodyforce-frontend",
-  "version": "2.14.6",
+  "version": "2.14.7",
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.50.5",
