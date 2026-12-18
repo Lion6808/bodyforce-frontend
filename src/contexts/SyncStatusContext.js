@@ -19,7 +19,7 @@ export function isSyncRunning(s, now = Date.now()) {
 }
 
 /**
- * « Dernière synchro : aujourd'hui 14:52 par Lionel S., 2 passages ».
+ * « Dernière synchro : aujourd'hui 14:52 par Lionel S. » (« échouée » si le run a raté).
  * requester : nom du compte qui a cliqué (run manuel), null sinon.
  */
 export function lastSyncLabel(s, requester, now = new Date()) {
@@ -35,8 +35,6 @@ export function lastSyncLabel(s, requester, now = new Date()) {
   if (!s.run_manual) parts.push("automatique");
   else if (!requester) parts.push("manuelle");
   if (s.run_ok === false) parts.push("échouée");
-  else if (s.run_passages) parts.push(`${s.run_passages} passage${s.run_passages > 1 ? "s" : ""}`);
-  else parts.push("aucun passage");
   return `Dernière synchro : ${parts.join(", ")}`;
 }
 

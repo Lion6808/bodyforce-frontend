@@ -86,7 +86,7 @@ const CHANGELOG = {
   version: "2.14.12",
   date: "Décembre 2026",
   changes: [
-    "« Dernière synchro » sous le bouton Synchroniser (accueil et Planning) : quand, par qui ou automatique, nombre de passages ou échec",
+    "« Dernière synchro » sous le bouton Synchroniser (accueil et Planning) : quand, par qui ou automatique, et si elle a échoué",
     "Synchronisation par le bouton : notification dès la première lecture qui trouve des passages (environ 4 minutes), mise à jour à chaque lecture puis remplacée par le bilan",
     "Page « Emails » retirée (l'envoi ne fonctionnait plus depuis juillet)",
     "Cloche dans « Derniers passages » : bilan de synchronisation et derniers passages en notification, même appli fermée",
@@ -357,7 +357,7 @@ function App() {
 
     supabase
       .from("intratone_sync")
-      .select("last_requested_at, last_requested_by, run_started_at, run_finished_at, run_manual, run_ok, run_passages")
+      .select("last_requested_at, last_requested_by, run_started_at, run_finished_at, run_manual, run_ok")
       .eq("id", 1)
       .maybeSingle()
       .then(({ data }) => {
