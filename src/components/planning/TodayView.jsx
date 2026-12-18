@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AccessTag, SyncButton } from "../ui";
+import { AccessTag, SyncButton, SyncLastRun } from "../ui";
 import MemberIdentity from "../MemberIdentity";
 import { keyboardClickable } from "../../utils/a11y";
 import DayCalendar from "./DayCalendar";
@@ -292,6 +292,7 @@ export default function TodayView({
               label={onSync ? "Synchroniser" : "Actualiser"}
             />
           </div>
+          {isTodayView && <SyncLastRun className="px-3 pt-1" />}
 
           <div
             aria-label="Résumé de la période"
@@ -476,6 +477,7 @@ export default function TodayView({
             label={onSync ? "Synchroniser" : "Actualiser"}
           />
         </div>
+        {isTodayView && <SyncLastRun className="-mt-2" />}
 
         {/* Résumé */}
         <section

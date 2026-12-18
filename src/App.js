@@ -80,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.11";
+const APP_VERSION = "2.14.12";
 
 const CHANGELOG = {
-  version: "2.14.11",
+  version: "2.14.12",
   date: "Décembre 2026",
   changes: [
+    "« Dernière synchro » sous le bouton Synchroniser (accueil et Planning) : quand, par qui ou automatique, nombre de passages ou échec",
     "Synchronisation par le bouton : notification dès la première lecture qui trouve des passages (environ 4 minutes), mise à jour à chaque lecture puis remplacée par le bilan",
     "Page « Emails » retirée (l'envoi ne fonctionnait plus depuis juillet)",
     "Cloche dans « Derniers passages » : bilan de synchronisation et derniers passages en notification, même appli fermée",
@@ -356,7 +357,7 @@ function App() {
 
     supabase
       .from("intratone_sync")
-      .select("last_requested_at, run_started_at, run_finished_at")
+      .select("last_requested_at, last_requested_by, run_started_at, run_finished_at, run_manual, run_ok, run_passages")
       .eq("id", 1)
       .maybeSingle()
       .then(({ data }) => {
@@ -390,6 +391,29 @@ function App() {
   // « Synchronisation en cours » sur les boutons de tous les admins ; le minuteur fait
   // expirer un run interrompu (voir isSyncRunning)
   const syncRunning = isSyncRunning(syncStatus, syncNow);
+
+  // Nom du dernier admin qui a lancé une synchro (« Dernière synchro : … par Lionel S. »)
+  const lastRequester = syncStatus?.last_requested_by || null;
+  const [requesterName, setRequesterName] = useState(null);
+  useEffect(() => {
+    setRequesterName(null);
+    if (!lastRequester) return undefined;
+    let alive = true;
+    supabase
+      .from("members")
+      .select("firstName, name")
+      .eq("user_id", lastRequester)
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        const initial = data.name ? ` ${data.name.trim().charAt(0).toUpperCase()}.` : "";
+        setRequesterName(`${(data.firstName || "").trim()}${initial}`.trim() || null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [lastRequester]);
   useEffect(() => {
     if (!syncRunning) return;
     const id = setInterval(() => setSyncNow(Date.now()), 20000);
@@ -495,7 +519,7 @@ function App() {
   }
 
   return (
-    <SyncStatusContext.Provider value={{ running: syncRunning }}>
+    <SyncStatusContext.Provider value={{ running: syncRunning, last: syncStatus, requester: requesterName }}>
     <Router>
       {/* Routes de premier niveau */}
       <Suspense fallback={<PageFallback />}>

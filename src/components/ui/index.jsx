@@ -10,6 +10,7 @@
 // AccessTag   : passage accepté (coche verte) ou refusé (étiquette rouge) par le lecteur
 // SyncButton  : bouton bleu plein « Synchroniser » (accueil et Planning),
 //               « Synchronisation en cours » quand un run tourne
+// SyncLastRun : ligne « Dernière synchro : quand, par qui, résultat » (admins)
 // PushBell    : cloche d'abonnement de l'appareil aux notifications push
 //
 // Design repris à l'identique des pages existantes (voir tones.js).
@@ -18,6 +19,7 @@
 
 import { Bell, BellOff, CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { keyboardClickable } from "../../utils/a11y";
+import { lastSyncLabel, useSyncStatus } from "../../contexts/SyncStatusContext";
 import { getTone } from "./tones";
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
@@ -220,6 +222,17 @@ export function SyncButton({ onClick, busy = false, disabled = false, running = 
       {running ? "Synchronisation en cours" : label}
     </button>
   );
+}
+
+// -------------------------------------------------------------------
+// SyncLastRun — dernière synchro terminée (état partagé par App.js, admins
+// seulement : rien ne s'affiche pour les autres)
+// -------------------------------------------------------------------
+export function SyncLastRun({ className = "" }) {
+  const { last, requester } = useSyncStatus();
+  const label = lastSyncLabel(last, requester);
+  if (!label) return null;
+  return <p className={cx("text-xs text-gray-500 dark:text-gray-400", className)}>{label}</p>;
 }
 
 // -------------------------------------------------------------------

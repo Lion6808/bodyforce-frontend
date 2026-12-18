@@ -43,7 +43,7 @@ import { supabaseServices, supabase } from "../supabaseClient";
 import { keyboardClickable } from "../utils/a11y";
 import { useAuth } from "../contexts/AuthContext";
 import MemberIdentity from "../components/MemberIdentity";
-import { AccessTag, PushBell, SyncButton } from "../components/ui";
+import { AccessTag, PushBell, SyncButton, SyncLastRun } from "../components/ui";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
@@ -1004,9 +1004,12 @@ function HomePage() {
           {/* --- Liste des derniers passages (Realtime) --- */}
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6 border border-gray-100 dark:border-gray-700">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Derniers passages
-              </h2>
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Derniers passages
+                </h2>
+                <SyncLastRun className="mt-0.5" />
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <SyncButton onClick={launchSync} disabled={syncing} busy={syncing} running={syncRunning} />
                 {memberId && (
