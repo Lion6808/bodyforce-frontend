@@ -80,12 +80,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.10";
+const APP_VERSION = "2.14.11";
 
 const CHANGELOG = {
-  version: "2.14.10",
+  version: "2.14.11",
   date: "Décembre 2026",
   changes: [
+    "Synchronisation par le bouton : notification dès la première lecture qui trouve des passages (environ 4 minutes), mise à jour à chaque lecture puis remplacée par le bilan",
     "Page « Emails » retirée (l'envoi ne fonctionnait plus depuis juillet)",
     "Cloche dans « Derniers passages » : bilan de synchronisation et derniers passages en notification, même appli fermée",
     "« Synchronisation en cours » affiché sur le bouton de tous les admins pendant une synchro",

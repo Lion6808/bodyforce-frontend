@@ -163,6 +163,8 @@ self.addEventListener("push", (event) => {
       badge: "/icons/icon-192.png",
       data: data.data || {},
       tag: data.tag,
+      // Même étiquette : la nouvelle remplace l'ancienne, et sonne quand même
+      renotify: Boolean(data.tag),
       requireInteraction: true,
     })
   );
