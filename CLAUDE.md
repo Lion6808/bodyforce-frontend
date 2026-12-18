@@ -208,19 +208,12 @@ await supabase.from('presences').select('*')  // 15 000 lignes = egress explosé
 
 ---
 
-## 📋 Gestion de la documentation (RÈGLE CRITIQUE)
+## 📋 Gestion de la documentation
 
-Après toute modification, demander confirmation à Lionel, puis :
-
-1. Générer `CHANGELOG.md` et `ARCHITECTURE.md` mis à jour dans `/mnt/user-data/outputs/`
-2. Présenter les fichiers avec `present_files`
-3. Attendre que Lionel uploade dans le Project Knowledge
-4. **Ne jamais dire "c'est à jour"** avant confirmation de l'upload
-
-```
-✅ Bon : "J'ai généré les fichiers. Télécharge-les et uploade-les dans le Project Knowledge."
-❌ Mauvais : "La documentation est à jour."
-```
+Après toute modification, demander confirmation à Lionel, puis mettre à jour
+`../DOCS/CHANGELOG.md` et `../DOCS/ARCHITECTURE.md`, commit + push dans le dépôt racine.
+La documentation est à jour une fois poussée : pas d'upload manuel (Project Knowledge
+claude.ai abandonné le 18/12/2026).
 
 ---
 
