@@ -205,6 +205,7 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
 export function EnhancedSidebar({
   user,
   isAdmin,
+  unreadMessages = 0,
   onLogout,
   toggleDarkMode,
   getDarkModeIcon,
@@ -261,21 +262,33 @@ export function EnhancedSidebar({
               item.path === "/"
                 ? location.pathname === "/"
                 : location.pathname.startsWith(item.path);
+            const unread = item.path === "/messages" ? unreadMessages : 0;
+            const unreadLabel = `${unread} non lu${unread > 1 ? "s" : ""}`;
 
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                className={`relative flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                   isActive
                     ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
                     : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 }`}
-                title={isCollapsed ? item.label : ""}
+                title={isCollapsed ? (unread > 0 ? `${item.label} : ${unreadLabel}` : item.label) : ""}
               >
                 <Icon className="text-xl flex-shrink-0" />
                 {!isCollapsed && (
                   <span className="font-medium">{item.label}</span>
+                )}
+                {unread > 0 && (
+                  <span
+                    aria-label={unreadLabel}
+                    className={`min-w-[20px] h-[20px] px-1 text-xs font-semibold rounded-full bg-red-600 text-white flex items-center justify-center ${
+                      isCollapsed ? "absolute top-1 right-1" : "ml-auto"
+                    }`}
+                  >
+                    {unread > 99 ? "99+" : unread}
+                  </span>
                 )}
               </Link>
             );

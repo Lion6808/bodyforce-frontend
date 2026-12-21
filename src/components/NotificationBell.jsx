@@ -1,34 +1,12 @@
 // 📄 src/components/NotificationBell.jsx
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { FaBell } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { countUnread, subscribeInbox } from "../services/messagesService";
 
-export default function NotificationBell() {
+export default function NotificationBell({ unread = 0 }) {
   const { user, userMemberData: member } = useAuth();
   const navigate = useNavigate();
-  const [unread, setUnread] = useState(0);
-
-  useEffect(() => {
-    let sub;
-    (async () => {
-      if (!user || !member?.id) return;
-      const refresh = async () => {
-        try {
-          const n = await countUnread(member.id);
-          setUnread(n || 0);
-        } catch (e) {
-          // Optionnel: log e
-        }
-      };
-      await refresh(); // initial
-      sub = subscribeInbox(member.id, async () => {
-        await refresh(); // à chaque INSERT/UPDATE
-      });
-    })();
-    return () => sub?.unsubscribe?.();
-  }, [user, member?.id]);
 
   if (!user || !member?.id) return null;
 

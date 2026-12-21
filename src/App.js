@@ -37,6 +37,7 @@ import { SyncStatusContext, isSyncRunning } from "./contexts/SyncStatusContext";
 
 // Composant de header (léger, chargé immédiatement)
 import NotificationBell from "./components/NotificationBell";
+import useUnreadMessages from "./hooks/useUnreadMessages";
 import { BottomNavigationBar, EnhancedSidebar, AnimatedMobileMenu } from "./components/layout/Navigation";
 import { InstallPrompt, PWAToast } from "./components/layout/PwaBanners";
 import { usePWA } from "./hooks/usePWA";
@@ -80,12 +81,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.12";
+const APP_VERSION = "2.14.13";
 
 const CHANGELOG = {
-  version: "2.14.12",
+  version: "2.14.13",
   date: "Décembre 2026",
   changes: [
+    "Menu PC : pastille rouge avec le nombre de messages non lus à côté de « Messages »",
     "« Dernière synchro » sous le bouton Synchroniser (accueil et Planning) : quand, par qui ou automatique, et si elle a échoué",
     "Synchronisation par le bouton : notification dès la première lecture qui trouve des passages (environ 4 minutes), mise à jour à chaque lecture puis remplacée par le bilan",
     "Page « Emails » retirée (l'envoi ne fonctionnait plus depuis juillet)",
@@ -119,8 +121,9 @@ const CHANGELOG = {
 
 /** Layout principal avec sidebar, header mobile, routes protegees et bottom nav */
 function AppRoutes() {
-  const { user, role, setUser } = useAuth();
+  const { user, role, setUser, userMemberData } = useAuth();
   const isAdmin = role === "admin";
+  const unreadMessages = useUnreadMessages(user ? userMemberData?.id : null);
 
   // Charger la photo utilisateur si manquante
   useEffect(() => {
@@ -202,7 +205,7 @@ function AppRoutes() {
         </div>
 
         <div className="flex items-center gap-2">
-          <NotificationBell />
+          <NotificationBell unread={unreadMessages} />
           <button
             onClick={toggleDarkMode}
             className="text-xl text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg inline-flex items-center justify-center min-w-[44px] min-h-[44px]"
@@ -225,6 +228,7 @@ function AppRoutes() {
       <EnhancedSidebar
         user={user}
         isAdmin={isAdmin}
+        unreadMessages={unreadMessages}
         onLogout={handleLogout}
         toggleDarkMode={toggleDarkMode}
         getDarkModeIcon={getDarkModeIcon}

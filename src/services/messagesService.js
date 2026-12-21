@@ -192,8 +192,10 @@ export async function sendMessage({
 export function subscribeInbox(memberId, onChange) {
   if (!memberId) return { unsubscribe: () => {} };
 
+  // Nom unique : la page Messages et le compteur s'abonnent en même temps, et un canal
+  // partagé serait fermé pour les deux dès que l'un se désabonne
   const channel = sb
-    .channel(`inbox_${memberId}`)
+    .channel(`inbox_${memberId}_${Math.random().toString(36).slice(2)}`)
     .on(
       "postgres_changes",
       {
