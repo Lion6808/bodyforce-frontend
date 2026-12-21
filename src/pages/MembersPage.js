@@ -40,6 +40,7 @@ import MembersOverview from "../components/MembersOverview";
 import useMemberPhotos from "../hooks/useMemberPhotos";
 import MemberIdentity from "../components/MemberIdentity";
 import { MetricTile } from "../components/ui";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import * as XLSX from "xlsx";
 import ExcelJS from "exceljs";
 import { parseSearch, matchesSearch } from "../utils/memberSearch";
@@ -53,6 +54,13 @@ import MemberStatusPills from "../components/MemberStatusPills";
 
 /** Number of members displayed per page. */
 const ITEMS_PER_PAGE = 20;
+
+/** Texte de la fenêtre de confirmation : noms des membres (8 au plus). */
+const describeMembersToDelete = (list) => {
+  const names = list.slice(0, 8).map((m) => `${m.firstName || ""} ${m.name || ""}`.trim());
+  if (list.length > 8) names.push(`et ${list.length - 8} autre${list.length > 9 ? "s" : ""}`);
+  return `${names.join("\n")}\n\nCette action est irréversible.`;
+};
 
 
 /**
@@ -107,6 +115,7 @@ function MembersPage() {
   const [members, setMembers] = useState([]);
   const [filteredMembers, setFilteredMembers] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [membersToDelete, setMembersToDelete] = useState([]);
   const [search, setSearch] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
   const [activeFilter, setActiveFilter] = useState(null);
@@ -640,36 +649,19 @@ function MembersPage() {
     }
   };
 
-  /** Delete a single member after confirmation. */
-  const handleDelete = async (id) => {
-    if (window.confirm("Supprimer ce membre ? Cette action est irréversible.")) {
-      try {
+  /** Delete the members confirmed in the dialog (one, or the whole selection). */
+  const handleConfirmDelete = async () => {
+    const ids = membersToDelete.map((m) => m.id);
+    setMembersToDelete([]);
+    try {
+      for (const id of ids) {
         await supabaseServices.deleteMember(id);
-        await fetchMembers();
-      } catch (err) {
-        console.error("Error deleting member:", err);
-        toast.error(`Erreur lors de la suppression : ${err.message}`);
       }
-    }
-  };
-
-  /** Delete all selected members after confirmation. */
-  const handleBulkDelete = async () => {
-    if (
-      window.confirm(
-        `Supprimer les ${selectedIds.length} membres sélectionnés ? Cette action est irréversible.`
-      )
-    ) {
-      try {
-        for (const id of selectedIds) {
-          await supabaseServices.deleteMember(id);
-        }
-        setSelectedIds([]);
-        await fetchMembers();
-      } catch (err) {
-        console.error("Error bulk-deleting members:", err);
-        toast.error(`Erreur lors de la suppression : ${err.message}`);
-      }
+      setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
+      await fetchMembers();
+    } catch (err) {
+      console.error("Error deleting members:", err);
+      toast.error(`Erreur lors de la suppression : ${err.message}`);
     }
   };
 
@@ -868,7 +860,7 @@ function MembersPage() {
           {/* Bulk delete */}
           {selectedIds.length > 0 && (
             <button
-              onClick={handleBulkDelete}
+              onClick={() => setMembersToDelete(members.filter((m) => selectedIds.includes(m.id)))}
               className="bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 text-white px-4 py-2.5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors text-sm font-medium"
             >
               <FaTrash />
@@ -1134,7 +1126,7 @@ function MembersPage() {
                               <FaEdit />
                             </button>
                             <button
-                              onClick={() => handleDelete(member.id)}
+                              onClick={() => setMembersToDelete([member])}
                               className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
                               title="Supprimer"
                             >
@@ -1310,7 +1302,7 @@ function MembersPage() {
                         Modifier
                       </button>
                       <button
-                        onClick={() => handleDelete(member.id)}
+                        onClick={() => setMembersToDelete([member])}
                         className="flex-1 bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white px-3 py-2 rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
                       >
                         <FaTrash />
@@ -1393,6 +1385,13 @@ function MembersPage() {
         </div>
       )}
 
+      <ConfirmDialog
+        isOpen={membersToDelete.length > 0}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setMembersToDelete([])}
+        title={membersToDelete.length > 1 ? `Supprimer ${membersToDelete.length} membres` : "Supprimer le membre"}
+        message={describeMembersToDelete(membersToDelete)}
+      />
     </div>
   );
 }

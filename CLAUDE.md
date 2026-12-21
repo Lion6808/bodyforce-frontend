@@ -54,7 +54,7 @@ src/
 ├── pages/                  # Pages (voir liste ci-dessous)
 ├── components/
 │   ├── ui/                 # ⭐ Briques communes : Card, MetricTile, StatBox, Pill, Skeleton,
-│   │                       #    EmptyState (index.jsx + tones.js), FormFields, SearchHints
+│   │                       #    EmptyState (index.jsx + tones.js), FormFields, SearchHints, ConfirmDialog
 │   ├── layout/             # Navigation (barre du bas, sidebar, menu mobile), PwaBanners
 │   ├── auth/               # LoginPage
 │   ├── memberForm/         # CameraModal, MemberFormParts, tabs/ (un fichier par onglet)

@@ -15,6 +15,14 @@ import {
 import { toast } from "react-toastify";
 import styles from "./UserManagementPage.module.css";
 import MemberIdentity from "../components/MemberIdentity";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+
+/** Texte de la fenêtre de confirmation : nom de la fiche liée et adresse du compte. */
+const describeUserToDelete = (u, member) => {
+  if (!u) return "";
+  const name = member ? `${member.firstName || ""} ${member.name || ""}`.trim() : "";
+  return `${name ? `${name}\n` : ""}${u.email}\n\nCe compte perdra ses droits et ne sera plus relié à sa fiche membre. La fiche elle-même est conservée.`;
+};
 
 function UserManagementPage() {
   const { user, role } = useAuth();
@@ -25,6 +33,7 @@ function UserManagementPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const [userToDelete, setUserToDelete] = useState(null);
 
   useEffect(() => {
     if (isAdmin) {
@@ -197,15 +206,10 @@ const updateRole = async (userId, newRole) => {
     }
   };
 
-  const deleteUser = async (userId, userEmail) => {
+  const deleteUser = async ({ id: userId, email: userEmail }) => {
+    setUserToDelete(null);
     if (userId === user.id) {
       toast.warning("Vous ne pouvez pas supprimer votre propre compte.");
-      return;
-    }
-
-    const confirmMessage = `Êtes-vous sûr de vouloir supprimer l'utilisateur "${userEmail}" ?\n\nCette action est irréversible.`;
-
-    if (!window.confirm(confirmMessage)) {
       return;
     }
 
@@ -419,7 +423,7 @@ const updateRole = async (userId, newRole) => {
 
                         <td className={styles.tableCell} data-label="Actions">
                           <button
-                            onClick={() => deleteUser(u.id, u.email)}
+                            onClick={() => setUserToDelete(u)}
                             disabled={u.id === user.id}
                             className={styles.deleteButton}
                             title={u.id === user.id ? "Vous ne pouvez pas supprimer votre propre compte" : "Supprimer cet utilisateur"}
@@ -444,6 +448,14 @@ const updateRole = async (userId, newRole) => {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(userToDelete)}
+        onConfirm={() => deleteUser(userToDelete)}
+        onCancel={() => setUserToDelete(null)}
+        title="Supprimer l'utilisateur"
+        message={describeUserToDelete(userToDelete, userToDelete && getLinkedMember(userToDelete.id))}
+      />
     </div>
   );
 }

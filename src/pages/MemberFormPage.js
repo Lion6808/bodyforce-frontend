@@ -49,7 +49,8 @@ import MemberMessagesTab from "../components/MemberMessagesTab";
 import { DEFAULT_MEMBER_TYPE, MemberTypeTag } from "../utils/memberTypes";
 import { isMemberExpired } from "../utils/memberRules";
 import { CameraModal } from "../components/memberForm/CameraModal";
-import { StatusBadge, ConfirmDialog } from "../components/memberForm/MemberFormParts";
+import { StatusBadge } from "../components/memberForm/MemberFormParts";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { sanitizeFileName, compressImageData } from "../utils/imageUtils";
 import { formatDate, parseTimestamp, toDateString } from "../utils/dateUtils";
 import { subscriptionDurations, getSubscriptionEndDate, formatIsoDateFr } from "../utils/subscription";
@@ -441,8 +442,13 @@ function MemberFormPage() {
     fetchPayments(member.id);
   };
 
+  /** Prompt for confirmation before deleting a payment. */
+  const handleDeletePayment = (payment) => {
+    setConfirmDialog({ isOpen: true, type: "payment", item: payment });
+  };
+
   /** Delete a payment by ID, then refresh the list. */
-  const handleDeletePayment = async (id) => {
+  const deletePayment = async (id) => {
     const { error } = await supabase.from("payments").delete().eq("id", id);
     if (error) {
       console.error("Erreur suppression paiement :", error.message);
@@ -481,6 +487,15 @@ function MemberFormPage() {
       style: "currency",
       currency: "EUR",
     }).format(amount);
+  };
+
+  /** Texte de la fenêtre de confirmation : montant, moyen, date et état du paiement. */
+  const describePayment = (pay) => {
+    const labels = { especes: " en espèces", cheque: " par chèque", carte: " par carte", virement: " par virement" };
+    const method = labels[pay.method] || "";
+    const date = pay.date_paiement ? ` du ${new Date(pay.date_paiement).toLocaleDateString("fr-FR")}` : "";
+    const status = pay.is_paid ? "encaissé" : "en attente";
+    return `${formatPrice(parseFloat(pay.amount) || 0)}${method}${date}, ${status}.\n\nCette action est irréversible.`;
   };
 
   // -----------------------------------------------------------------
@@ -618,9 +633,15 @@ function MemberFormPage() {
     });
   };
 
-  /** Execute the confirmed deletion (photo or file). */
+  /** Execute the confirmed deletion (photo, file or payment). */
   const handleConfirmDelete = async () => {
     const { type, item } = confirmDialog;
+
+    if (type === "payment") {
+      setConfirmDialog({ isOpen: false, type: "", item: null });
+      await deletePayment(item.id);
+      return;
+    }
 
     try {
       if (type === "photo") {
@@ -1228,12 +1249,16 @@ function MemberFormPage() {
         title={
           confirmDialog.type === "photo"
             ? "Supprimer la photo"
-            : "Supprimer le document"
+            : confirmDialog.type === "payment"
+              ? "Supprimer le paiement"
+              : "Supprimer le document"
         }
         message={
           confirmDialog.type === "photo"
             ? "Êtes-vous sûr de vouloir supprimer cette photo ? Cette action est irréversible."
-            : `Êtes-vous sûr de vouloir supprimer le document "${confirmDialog.item?.name}" ? Cette action est irréversible.`
+            : confirmDialog.type === "payment"
+              ? describePayment(confirmDialog.item)
+              : `Êtes-vous sûr de vouloir supprimer le document "${confirmDialog.item?.name}" ? Cette action est irréversible.`
         }
         type="danger"
       />

@@ -81,12 +81,14 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.13";
+const APP_VERSION = "2.14.14";
 
 const CHANGELOG = {
-  version: "2.14.13",
+  version: "2.14.14",
   date: "Décembre 2026",
   changes: [
+    "Paiements : confirmation avant suppression, avec le montant et la date",
+    "Membres et utilisateurs : la confirmation de suppression affiche le nom des personnes",
     "Menu PC : pastille rouge avec le nombre de messages non lus à côté de « Messages »",
     "« Dernière synchro » sous le bouton Synchroniser (accueil et Planning) : quand, par qui ou automatique, et si elle a échoué",
     "Synchronisation par le bouton : notification dès la première lecture qui trouve des passages (environ 4 minutes), mise à jour à chaque lecture puis remplacée par le bilan",
