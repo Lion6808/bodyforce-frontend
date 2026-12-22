@@ -48,6 +48,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { WORKOUT_REMINDER_ENABLED } from "../utils/features";
 import { batchEvents } from "../utils/batchEvents";
+import { onPresencesStale } from "../utils/presencesRefresh";
 import useIntratoneSync from "../hooks/useIntratoneSync";
 import usePushSubscription from "../hooks/usePushSubscription";
 
@@ -486,8 +487,10 @@ function HomePage() {
         () => batch.push(null)
       )
       .subscribe();
+    const stopStale = onPresencesStale(() => batch.push(null));
 
     return () => {
+      stopStale();
       batch.cancel();
       supabase.removeChannel(channel);
     };

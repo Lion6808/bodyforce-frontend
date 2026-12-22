@@ -22,6 +22,7 @@ import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../supabaseClient";
 import { batchEvents } from "../utils/batchEvents";
+import { onPresencesStale } from "../utils/presencesRefresh";
 import useIntratoneSync from "../hooks/useIntratoneSync";
 import TodayView from "../components/planning/TodayView";
 import MemberView from "../components/planning/MemberView";
@@ -170,7 +171,9 @@ function PlanningPage() {
       .channel("planning-presences")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "presences" }, () => batch.push(null))
       .subscribe();
+    const stopStale = onPresencesStale(() => batch.push(null));
     return () => {
+      stopStale();
       batch.cancel();
       supabase.removeChannel(channel);
     };

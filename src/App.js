@@ -34,6 +34,7 @@ import { FaBars, FaDownload } from "react-icons/fa";
 import { supabase } from "./supabaseClient";
 import { useAuth } from "./contexts/AuthContext";
 import { SyncStatusContext, isSyncRunning } from "./contexts/SyncStatusContext";
+import { notifyPresencesUpdated } from "./utils/presencesRefresh";
 
 // Composant de header (léger, chargé immédiatement)
 import NotificationBell from "./components/NotificationBell";
@@ -81,12 +82,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.14";
+const APP_VERSION = "2.14.15";
 
 const CHANGELOG = {
-  version: "2.14.14",
+  version: "2.14.15",
   date: "Décembre 2026",
   changes: [
+    "Passages : l'accueil et le Planning se mettent à jour à la fin d'une synchro et au retour dans l'appli, sans F5",
     "Paiements : confirmation avant suppression, avec le montant et la date",
     "Membres et utilisateurs : la confirmation de suppression affiche le nom des personnes",
     "Menu PC : pastille rouge avec le nombre de messages non lus à côté de « Messages »",
@@ -382,8 +384,9 @@ function App() {
         syncStatusRef.current = row;
         setSyncStatus(row);
         setSyncNow(Date.now());
-        if (row.run_manual && row.run_finished_at && row.run_finished_at !== prev?.run_finished_at) {
-          notifySyncResult(row);
+        if (row.run_finished_at && row.run_finished_at !== prev?.run_finished_at) {
+          notifyPresencesUpdated();
+          if (row.run_manual) notifySyncResult(row);
         }
       })
       .subscribe();
