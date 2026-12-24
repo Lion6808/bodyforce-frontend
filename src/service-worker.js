@@ -4,7 +4,7 @@
 // Ce SW combine :
 // 1) App Shell (fallback vers index.html hors-ligne)
 // 2) CacheFirst des images publiques Supabase
-// 3) StaleWhileRevalidate pour l'API REST Supabase
+// 3) NetworkFirst pour l'API REST Supabase (cache seulement hors ligne)
 // 4) CacheFirst des images locales
 // 5) Gestion classique : skipWaiting/clientsClaim + ping 'message'
 // ------------------------------------------------------------
@@ -78,13 +78,15 @@ if (workbox) {
   );
 
   // ------------------------------------------------------------
-  // 4) API REST Supabase → StaleWhileRevalidate (réponses légères)
+  // 4) API REST Supabase → NetworkFirst : StaleWhileRevalidate rendait la réponse
+  //    précédente (passages d'avant la synchro), le cache ne sert qu'hors ligne
   //    Exemple: https://<project>.supabase.co/rest/v1/...
   // ------------------------------------------------------------
   workbox.routing.registerRoute(
     ({ url }) => url.origin.includes("supabase.co") && url.pathname.includes("/rest/v1/"),
-    new workbox.strategies.StaleWhileRevalidate({
+    new workbox.strategies.NetworkFirst({
       cacheName: "supabase-api",
+      networkTimeoutSeconds: 8,
       plugins: [
         new workbox.cacheableResponse.CacheableResponsePlugin({
           statuses: [0, 200],

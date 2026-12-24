@@ -82,12 +82,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.15";
+const APP_VERSION = "2.14.16";
 
 const CHANGELOG = {
-  version: "2.14.15",
+  version: "2.14.16",
   date: "Décembre 2026",
   changes: [
+    "Données toujours à jour : l'appli ne réaffiche plus d'anciens passages après une synchro",
     "Passages : l'accueil et le Planning se mettent à jour à la fin d'une synchro et au retour dans l'appli, sans F5",
     "Paiements : confirmation avant suppression, avec le montant et la date",
     "Membres et utilisateurs : la confirmation de suppression affiche le nom des personnes",
