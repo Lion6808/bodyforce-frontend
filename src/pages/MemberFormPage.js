@@ -860,7 +860,7 @@ function MemberFormPage() {
   // -----------------------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col lg:flex-row">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* ============ Left sidebar (stacked header on mobile) ============ */}
       <div className="w-full lg:w-80 lg:flex-shrink-0 bg-white dark:bg-gray-800 border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-700 flex flex-col">
         {/* Sidebar header: back button + member photo + name */}

@@ -82,12 +82,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.18";
+const APP_VERSION = "2.14.19";
 
 const CHANGELOG = {
-  version: "2.14.18",
+  version: "2.14.19",
   date: "Décembre 2026",
   changes: [
+    "Nouvel habillage : fond coloré doux, en-tête et menu en verre (glissez le menu vers la droite pour le fermer)",
     "Mobile : glissez le doigt sur la barre du bas pour changer d'onglet, la page s'ouvre au relâchement",
     "Mobile : barre du bas et menu « Plus » en verre liquide, avec une pastille qui glisse d'un onglet à l'autre",
     "Données toujours à jour : l'appli ne réaffiche plus d'anciens passages après une synchro",
@@ -192,9 +193,11 @@ function AppRoutes() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-200 overflow-hidden">
-      {/* Header mobile */}
-      <div className="lg:hidden p-4 bg-white dark:bg-gray-800 shadow-md flex justify-between items-center border-b border-gray-200 dark:border-gray-700">
+    <div className="app-ambient relative flex flex-col lg:flex-row h-screen overflow-hidden">
+      {/* Header mobile en verre : posé par-dessus <main>, dont le contenu défile derrière
+          (hauteur 4.75rem, réservée par le pt-[5.75rem] de <main>) */}
+      <div className="lg:hidden absolute top-0 inset-x-0 z-40">
+      <div className="liquid-glass h-[4.75rem] px-4 rounded-b-3xl flex justify-between items-center">
         <div className="flex items-center gap-2">
           <div className="mobile-header-logo-3d">
             <img
@@ -229,6 +232,7 @@ function AppRoutes() {
             <FaBars />
           </button>
         </div>
+      </div>
       </div>
 
       {/* Sidebar desktop */}
@@ -270,7 +274,7 @@ function AppRoutes() {
       <PWAToast toast={toast} onClose={closeToast} />
 
       {/* Zone de contenu principal */}
-      <main className="flex-1 overflow-y-auto p-4">
+      <main className="flex-1 overflow-y-auto p-4 pt-[5.75rem] scroll-pt-[5.75rem] lg:pt-4 lg:scroll-pt-0">
         <div className={isMobile ? "swipe-container pb-20" : ""}>
           <div className="swipe-content">
             {/* Definitions des routes */}

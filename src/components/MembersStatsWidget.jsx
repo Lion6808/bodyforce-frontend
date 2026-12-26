@@ -44,8 +44,13 @@ export default function MembersStatsWidget({
           <div
             role="group"
             aria-label="Affichage des membres"
-            className="grid grid-cols-2 gap-1 bg-gray-100 dark:bg-gray-700 rounded-2xl p-1 w-44 sm:w-56 flex-shrink-0"
+            className="relative grid grid-cols-2 bg-gray-200/60 dark:bg-gray-700 rounded-2xl p-1 w-44 sm:w-56 flex-shrink-0"
           >
+            {/* Pastille en verre : glisse d'une moitié à l'autre (App.css) */}
+            <span
+              aria-hidden="true"
+              className={cx("liquid-switch-pill", current === "total" && "translate-x-full")}
+            />
             {VIEWS.map(([id, label]) => (
               <button
                 key={id}
@@ -53,9 +58,9 @@ export default function MembersStatsWidget({
                 aria-pressed={current === id}
                 onClick={() => setView(id)}
                 className={cx(
-                  "h-9 rounded-xl text-sm",
+                  "relative h-9 rounded-xl text-sm transition-colors duration-300",
                   current === id
-                    ? "bg-white dark:bg-gray-800 shadow-sm font-semibold text-gray-900 dark:text-white"
+                    ? "font-semibold text-blue-700 dark:text-blue-300"
                     : "font-medium text-gray-600 dark:text-gray-300",
                 )}
               >

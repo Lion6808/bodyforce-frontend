@@ -237,7 +237,7 @@ export default function StatisticsPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="p-4 bg-gray-50 min-h-screen dark:bg-gray-900">
+      <div className="p-4 min-h-screen">
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
           <span className="ml-4 text-lg text-gray-600 dark:text-gray-300">
@@ -251,7 +251,7 @@ export default function StatisticsPage() {
   // Error state
   if (error) {
     return (
-      <div className="p-4 bg-gray-50 min-h-screen dark:bg-gray-900">
+      <div className="p-4 min-h-screen">
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg dark:bg-red-900 dark:border-red-600 dark:text-red-100">
           <strong>Erreur:</strong> {error}
           <button
@@ -277,7 +277,7 @@ export default function StatisticsPage() {
   );
 
   return (
-    <div className="p-4 bg-gray-50 min-h-screen dark:bg-gray-900 dark:text-gray-100">
+    <div className="p-4 min-h-screen dark:text-gray-100">
 
       {/* Header with period selector */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">

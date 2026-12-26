@@ -619,11 +619,7 @@ function PaymentsPage() {
   /** Full-screen connection error view with retry button. */
   const renderConnectionError = () => (
     <div
-      className={`min-h-screen ${
-        isDarkMode
-          ? "bg-gradient-to-br from-gray-900 to-black"
-          : "bg-gradient-to-br from-blue-50 to-purple-50"
-      } flex items-center justify-center p-4`}
+      className="min-h-screen flex items-center justify-center p-4"
     >
       <div
         className={`${
@@ -674,11 +670,7 @@ function PaymentsPage() {
   /** Full-screen loading spinner. */
   const renderLoading = () => (
     <div
-      className={`min-h-screen ${
-        isDarkMode
-          ? "bg-gradient-to-br from-gray-900 to-black"
-          : "bg-gradient-to-br from-blue-50 to-purple-50"
-      } flex items-center justify-center`}
+      className="min-h-screen flex items-center justify-center"
     >
       <div className="text-center">
         <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -1114,11 +1106,7 @@ function PaymentsPage() {
 
   return (
     <div
-      className={`min-h-screen ${
-        isDarkMode
-          ? "bg-gradient-to-br from-gray-900 to-black"
-          : "bg-gradient-to-br from-blue-50 to-purple-50"
-      } p-4 lg:p-6`}
+      className="min-h-screen p-4 lg:p-6"
     >
       <div className="max-w-full mx-auto">
         {/* Page header & export buttons */}

@@ -271,7 +271,7 @@ function PlanningPage() {
         )}
       >
         {/* En-tête collé en haut de la zone qui défile */}
-        <div className="sticky -top-4 z-30 -mx-4 -mt-4 px-4 pt-4 pb-3 lg:-mx-8 lg:px-8 lg:pt-5 lg:pb-5 bg-gray-100 dark:bg-gray-900">
+        <div className="sticky -top-4 z-30 -mx-4 -mt-4 px-4 pt-4 pb-3 lg:-mx-8 lg:px-8 lg:pt-5 lg:pb-5 md:bg-gray-100/70 md:dark:bg-gray-900/70 md:backdrop-blur-lg">
         {/* En-tête */}
         <header className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg p-4 space-y-3 lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:space-y-0 lg:flex lg:items-center lg:gap-5">
           <div className="flex items-center justify-between lg:contents">

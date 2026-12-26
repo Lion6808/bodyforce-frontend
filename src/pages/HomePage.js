@@ -651,7 +651,7 @@ function HomePage() {
   // ===========================================================================
 
   return (
-    <div className="p-6 bg-gray-100 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+    <div className="p-6 min-h-screen">
 
       {/* ------------------------------------------------------------------ */}
       {/* 6.1 — Bandeau d'accueil utilisateur (photo, nom, badges perso)     */}
