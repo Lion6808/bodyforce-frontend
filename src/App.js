@@ -82,12 +82,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.17";
+const APP_VERSION = "2.14.18";
 
 const CHANGELOG = {
-  version: "2.14.17",
+  version: "2.14.18",
   date: "Décembre 2026",
   changes: [
+    "Mobile : glissez le doigt sur la barre du bas pour changer d'onglet, la page s'ouvre au relâchement",
     "Mobile : barre du bas et menu « Plus » en verre liquide, avec une pastille qui glisse d'un onglet à l'autre",
     "Données toujours à jour : l'appli ne réaffiche plus d'anciens passages après une synchro",
     "Passages : l'accueil et le Planning se mettent à jour à la fin d'une synchro et au retour dans l'appli, sans F5",
