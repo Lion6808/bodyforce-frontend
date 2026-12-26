@@ -41,6 +41,7 @@ import NotificationBell from "./components/NotificationBell";
 import useUnreadMessages from "./hooks/useUnreadMessages";
 import { BottomNavigationBar, EnhancedSidebar, AnimatedMobileMenu } from "./components/layout/Navigation";
 import { InstallPrompt, PWAToast } from "./components/layout/PwaBanners";
+import PageTransition from "./components/layout/PageTransition";
 import { usePWA } from "./hooks/usePWA";
 import { useDarkMode } from "./hooks/useDarkMode";
 import { LoginPage } from "./components/auth/LoginPage";
@@ -82,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.19";
+const APP_VERSION = "2.14.20";
 
 const CHANGELOG = {
-  version: "2.14.19",
+  version: "2.14.20",
   date: "Décembre 2026",
   changes: [
+    "Mouvements : les pages glissent du côté de l'onglet choisi, les chiffres défilent, les boutons et tuiles réagissent au doigt",
     "Nouvel habillage : fond coloré doux, en-tête et menu en verre (glissez le menu vers la droite pour le fermer)",
     "Mobile : glissez le doigt sur la barre du bas pour changer d'onglet, la page s'ouvre au relâchement",
     "Mobile : barre du bas et menu « Plus » en verre liquide, avec une pastille qui glisse d'un onglet à l'autre",
@@ -279,6 +281,7 @@ function AppRoutes() {
           <div className="swipe-content">
             {/* Definitions des routes */}
             <Suspense fallback={<PageFallback />}>
+            <PageTransition path={location.pathname} slide={isMobile}>
             <Routes>
               <Route path="/" element={<HomePage />} />
 
@@ -306,6 +309,7 @@ function AppRoutes() {
               {/* Catch-all */}
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
+            </PageTransition>
             </Suspense>
           </div>
         </div>

@@ -9,6 +9,7 @@
 
 import { FaUserCheck, FaMale, FaFemale, FaGraduationCap } from "react-icons/fa";
 import { Card, StatBox } from "./ui";
+import CountUp from "./ui/CountUp";
 import { keyboardClickable } from "../utils/a11y";
 
 /** Filtres de la page Membres correspondant à chaque chiffre de la synthèse. */
@@ -78,7 +79,7 @@ export default function ActiveMembersSummary({
           <p className="text-sm text-gray-500 dark:text-gray-400">
             <span {...linkProps("actifs")}>
               <span className="text-2xl font-bold text-gray-900 dark:text-white mr-1">
-                {actifs}
+                <CountUp value={actifs} />
               </span>
               adhérents actifs
             </span>

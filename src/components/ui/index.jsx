@@ -21,6 +21,7 @@ import { Bell, BellOff, CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { keyboardClickable } from "../../utils/a11y";
 import { lastSyncLabel, useSyncStatus } from "../../contexts/SyncStatusContext";
 import { getTone } from "./tones";
+import CountUp from "./CountUp";
 
 const cx = (...classes) => classes.filter(Boolean).join(" ");
 
@@ -83,7 +84,7 @@ export function MetricTile({
       </div>
       <div>
         <p className={cx("text-xs font-medium", t.text)}>{label}</p>
-        <p className="text-xl font-bold text-gray-900 dark:text-white">{value}</p>
+        <p className="text-xl font-bold text-gray-900 dark:text-white"><CountUp value={value} /></p>
       </div>
     </div>
   );
@@ -119,7 +120,7 @@ export function StatBox({
       >
         {Icon && <Icon className={t.text} size={18} />}
       </div>
-      <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+      <p className="text-2xl font-bold text-gray-900 dark:text-white"><CountUp value={value} /></p>
       <p className={cx("text-xs font-medium mt-1", t.text)}>{label}</p>
       {subtitle && (
         <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{subtitle}</p>

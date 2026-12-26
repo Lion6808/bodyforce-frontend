@@ -14,6 +14,7 @@ import {
   FaGraduationCap,
 } from "react-icons/fa";
 import { Card, MetricTile, StatBox } from "./ui";
+import CountUp from "./ui/CountUp";
 
 /**
  * @param {object}   props
@@ -36,7 +37,7 @@ export default function MembersOverview({ stats, activeFilter, onSelect, classNa
       <Section>
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Total Membres</h2>
         <div className="flex items-baseline gap-2 mb-4">
-          <span className="text-4xl font-bold text-gray-900 dark:text-white">{stats.total}</span>
+          <span className="text-4xl font-bold text-gray-900 dark:text-white"><CountUp value={stats.total} /></span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <MetricTile

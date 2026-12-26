@@ -1355,6 +1355,20 @@
     radial-gradient(50rem 30rem at 90% 105%, rgba(190, 18, 60, 0.2), transparent 60%),
     #0f172a;
 }
+/* Boutons et tuiles cliquables : ils s'enfoncent sous le doigt. « scale » se cumule avec un
+   éventuel transform de l'élément ; :where() laisse la priorité à ses propres transitions. */
+:where(main button, main [role="button"], .liquid-glass button) {
+  transition: scale 0.18s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+main button:not(:disabled):active,
+main [role="button"]:active {
+  scale: 0.96;
+}
+/* Bouton pressé dans une tuile cliquable : seul le bouton réagit */
+main [role="button"]:has(button:active) {
+  scale: none;
+}
 /* Navigateur sans flou, ou transparence réduite dans les réglages du téléphone : fond plein */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass { background: var(--glass-solid); }
@@ -1367,5 +1381,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  main button:not(:disabled):active, main [role="button"]:active { scale: none; }
   .liquid-glass-pill, .liquid-glass-pill.is-dragging, .liquid-switch-pill { transition: none; }
 }
