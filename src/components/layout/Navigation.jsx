@@ -1,6 +1,6 @@
 // Navigation de l'application : barre du bas (mobile), barre latérale (desktop), menu mobile — extrait de App.js
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import {
   FaHome,
@@ -108,20 +108,44 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
     return currentPath.startsWith(path);
   };
 
+  // Un seul onglet actif : "Plus" tant que son menu est ouvert, sinon la page courante
+  const activeId = showMoreMenu
+    ? "more"
+    : tabs.find((tab) => !tab.isMore && isActive(tab.path))?.id;
+
+  // Pastille active : calée sur l'onglet actif, elle glisse de l'un à l'autre (CSS)
+  const barRef = useRef(null);
+  const activeTabRef = useRef(null);
+  const [pill, setPill] = useState(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = activeTabRef.current;
+      setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    // Rotation de l'écran, police chargée après coup…
+    const observer = new ResizeObserver(measure);
+    observer.observe(barRef.current);
+    if (activeTabRef.current) observer.observe(activeTabRef.current);
+    return () => observer.disconnect();
+  }, [activeId, isAdmin]);
+
   return (
     <>
       {/* Backdrop du menu "Plus" */}
       {showMoreMenu && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40"
+          className="fixed inset-0 bg-black/25 dark:bg-black/40 z-40"
           onClick={() => setShowMoreMenu(false)}
         />
       )}
 
-      {/* Menu "Plus" (overflow) — Glassmorphism style */}
+      {/* Menu "Plus" (overflow) — verre liquide (.liquid-glass, App.css) */}
       {showMoreMenu && (
         <div className="fixed bottom-24 left-0 right-0 z-50 mx-4 mb-2">
-          <div className="bg-white/60 dark:bg-gray-900/60 backdrop-blur-2xl rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] border border-white/30 dark:border-gray-700/40 overflow-hidden">
+          <div className="liquid-glass liquid-glass-menu rounded-3xl">
             <div className="p-2">
               {moreMenuItems.map((item) => {
                 const Icon = item.icon;
@@ -129,7 +153,7 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
                   <button
                     key={item.id}
                     onClick={() => handleMoreItemClick(item)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${
                       isActive(item.path)
                         ? "bg-blue-500/15 dark:bg-blue-400/15"
                         : "hover:bg-gray-500/10 dark:hover:bg-gray-400/10"
@@ -146,7 +170,7 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
                       className={`font-medium ${
                         isActive(item.path)
                           ? "text-blue-600 dark:text-blue-400"
-                          : "text-gray-700 dark:text-gray-300"
+                          : "text-gray-800 dark:text-gray-100"
                       }`}
                     >
                       {item.name}
@@ -159,34 +183,41 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
         </div>
       )}
 
-      {/* Barre d'onglets — Floating pill iOS-style */}
-      <nav className="mx-4 mb-3 rounded-full bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border border-white/20 dark:border-gray-700/40 shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
-        <div className="flex justify-around items-center h-16 px-2">
+      {/* Barre d'onglets — pilule flottante en verre liquide, au-dessus du voile du menu */}
+      <nav className="liquid-glass z-50 mx-4 mb-3 rounded-full">
+        <div ref={barRef} className="relative flex justify-around items-center h-16 px-2">
+          {pill && (
+            <span
+              aria-hidden="true"
+              className="liquid-glass-pill"
+              style={{ width: pill.width, transform: `translateX(${pill.left}px)` }}
+            />
+          )}
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const active = tab.isMore ? showMoreMenu : isActive(tab.path);
+            const active = tab.id === activeId;
 
             return (
               <button
                 key={tab.id}
                 onClick={() => handleTabClick(tab)}
+                aria-label={tab.name}
+                aria-current={active && !tab.isMore ? "page" : undefined}
+                aria-expanded={tab.isMore ? showMoreMenu : undefined}
                 className="flex items-center justify-center flex-1 h-full py-2 transition-all"
               >
                 <div
-                  className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-full transition-all duration-300 ${
-                    active
-                      ? "bg-blue-500/15 dark:bg-blue-400/15"
-                      : ""
-                  }`}
+                  ref={active ? activeTabRef : undefined}
+                  className="flex items-center justify-center gap-2 h-11 px-2 min-[390px]:px-4 rounded-full"
                 >
                   <Icon
                     className={`text-xl transition-colors duration-300 ${
-                      active ? "text-blue-600 dark:text-blue-400" : "text-gray-500 dark:text-gray-400"
+                      active ? "text-blue-700 dark:text-blue-300" : "text-gray-600 dark:text-gray-300"
                     }`}
                   />
                   {active && !tab.isMore && (
                     <span
-                      className="text-sm font-semibold text-blue-600 dark:text-blue-400 transition-all duration-300"
+                      className="text-sm font-semibold text-blue-700 dark:text-blue-300"
                     >
                       {tab.name}
                     </span>

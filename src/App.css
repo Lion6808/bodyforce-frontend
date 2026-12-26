@@ -1224,3 +1224,93 @@
 @media (prefers-reduced-motion: reduce) {
   .photo-zoom-backdrop, .photo-zoom-img { animation: none; }
 }
+
+/* ===== VERRE LIQUIDE =====
+   .liquid-glass : surface translucide (flou + reflets sur les bords), à poser sur un élément
+   flottant ; l'arrondi vient de l'élément (rounded-*). Pas sur les listes ni les tableaux. */
+.liquid-glass {
+  --glass-tint: rgba(255, 255, 255, 0.5);
+  --glass-solid: rgba(255, 255, 255, 0.96);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-edge-soft: rgba(255, 255, 255, 0.2);
+  --glass-sheen: rgba(255, 255, 255, 0.45);
+  --glass-shadow: rgba(15, 23, 42, 0.18);
+  position: relative;
+  background: linear-gradient(180deg, var(--glass-sheen), transparent 55%), var(--glass-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    0 10px 30px var(--glass-shadow),
+    0 1px 3px var(--glass-shadow),
+    inset 0 -6px 12px -8px var(--glass-edge);
+}
+.dark .liquid-glass {
+  --glass-tint: rgba(17, 24, 39, 0.5);
+  --glass-solid: rgba(17, 24, 39, 0.96);
+  --glass-edge: rgba(255, 255, 255, 0.5);
+  --glass-edge-soft: rgba(255, 255, 255, 0.06);
+  --glass-sheen: rgba(255, 255, 255, 0.1);
+  --glass-shadow: rgba(0, 0, 0, 0.45);
+}
+/* Le menu porte du texte sur une grande surface : plus teinté et plus flou que la barre */
+.liquid-glass-menu {
+  --glass-tint: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+.dark .liquid-glass-menu {
+  --glass-tint: rgba(17, 24, 39, 0.66);
+}
+/* Liseré lumineux : vif en haut à gauche et en bas à droite, éteint entre les deux */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--glass-edge), var(--glass-edge-soft) 35%, var(--glass-edge-soft) 65%, var(--glass-edge));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Pastille de l'onglet actif (largeur et position données par Navigation.jsx) */
+.liquid-glass-pill {
+  position: absolute;
+  z-index: -1; /* derrière les icônes, devant le verre */
+  top: 50%;
+  left: 0;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1)), rgba(59, 130, 246, 0.2);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    0 2px 8px rgba(30, 64, 175, 0.15);
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
+  pointer-events: none;
+}
+.dark .liquid-glass-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03)), rgba(96, 165, 250, 0.2);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+/* Navigateur sans flou, ou transparence réduite dans les réglages du téléphone : fond plein */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass { background: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass-pill { transition: none; }
+}
