@@ -82,6 +82,9 @@ export const getMenuItems = (isAdmin, isDesktop = false) => [
       ]),
 ];
 
+/** Déplacement du doigt à partir duquel un appui sur la barre devient un glissement */
+const DRAG_THRESHOLD_PX = 8;
+
 /** Barre de navigation fixee en bas sur mobile avec menu "Plus" pour admin */
 export function BottomNavigationBar({ isAdmin, currentPath }) {
   const tabs = getBottomNavTabs(isAdmin);
@@ -108,10 +111,16 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
     return currentPath.startsWith(path);
   };
 
-  // Un seul onglet actif : "Plus" tant que son menu est ouvert, sinon la page courante
-  const activeId = showMoreMenu
-    ? "more"
-    : tabs.find((tab) => !tab.isMore && isActive(tab.path))?.id;
+  // Glissement du doigt sur la barre : { id: onglet survolé, x: doigt dans la barre }
+  const [drag, setDrag] = useState(null);
+  const gestureRef = useRef(null);
+  const ignoreClickRef = useRef(false);
+
+  // Un seul onglet actif : celui sous le doigt pendant un glissement, "Plus" tant que
+  // son menu est ouvert, sinon la page courante
+  const activeId =
+    drag?.id ??
+    (showMoreMenu ? "more" : tabs.find((tab) => !tab.isMore && isActive(tab.path))?.id);
 
   // Pastille active : calée sur l'onglet actif, elle glisse de l'un à l'autre (CSS)
   const barRef = useRef(null);
@@ -131,6 +140,67 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
     if (activeTabRef.current) observer.observe(activeTabRef.current);
     return () => observer.disconnect();
   }, [activeId, isAdmin]);
+
+  // Onglet sous le doigt : parts égales de la barre, car la largeur des onglets change
+  // avec le nom affiché (la sélection sautillerait à la limite entre deux onglets)
+  const dragAt = (clientX) => {
+    const rect = barRef.current.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const index = Math.floor((x / rect.width) * tabs.length);
+    return { id: tabs[Math.min(tabs.length - 1, Math.max(0, index))].id, x };
+  };
+
+  const handlePointerDown = (e) => {
+    ignoreClickRef.current = false;
+    if (!e.isPrimary || e.button !== 0) return;
+    gestureRef.current = { pointerId: e.pointerId, startX: e.clientX, dragging: false };
+  };
+
+  const handlePointerMove = (e) => {
+    const gesture = gestureRef.current;
+    if (gesture?.pointerId !== e.pointerId) return;
+    if (!gesture.dragging) {
+      if (Math.abs(e.clientX - gesture.startX) < DRAG_THRESHOLD_PX) return; // simple appui
+      gesture.dragging = true;
+      barRef.current.setPointerCapture(e.pointerId);
+    }
+    setDrag(dragAt(e.clientX));
+  };
+
+  // La page ne s'ouvre qu'au relâchement : rien n'est chargé pour les onglets survolés
+  const handlePointerUp = (e) => {
+    const gesture = gestureRef.current;
+    if (gesture?.pointerId !== e.pointerId) return;
+    gestureRef.current = null;
+    if (!gesture.dragging) return;
+    ignoreClickRef.current = true; // le navigateur peut envoyer un clic après le glissement
+    const tab = tabs.find(({ id }) => id === dragAt(e.clientX).id);
+    setDrag(null);
+    if (tab.isMore) {
+      setShowMoreMenu(true);
+    } else {
+      setShowMoreMenu(false);
+      if (!isActive(tab.path)) navigate(tab.path);
+    }
+  };
+
+  const handlePointerCancel = () => {
+    gestureRef.current = null;
+    setDrag(null);
+  };
+
+  const handleClickCapture = (e) => {
+    if (!ignoreClickRef.current) return;
+    ignoreClickRef.current = false;
+    e.stopPropagation();
+  };
+
+  // Pendant le glissement, la pastille est centrée sous le doigt sans sortir de la barre
+  const barWidth = barRef.current?.offsetWidth ?? 0;
+  const pillLeft =
+    drag && pill
+      ? Math.min(barWidth - pill.width - 8, Math.max(8, drag.x - pill.width / 2))
+      : pill?.left;
 
   return (
     <>
@@ -185,12 +255,20 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
 
       {/* Barre d'onglets — pilule flottante en verre liquide, au-dessus du voile du menu */}
       <nav className="liquid-glass z-50 mx-4 mb-3 rounded-full">
-        <div ref={barRef} className="relative flex justify-around items-center h-16 px-2">
+        <div
+          ref={barRef}
+          className="relative flex justify-around items-center h-16 px-2 touch-none select-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          onClickCapture={handleClickCapture}
+        >
           {pill && (
             <span
               aria-hidden="true"
-              className="liquid-glass-pill"
-              style={{ width: pill.width, transform: `translateX(${pill.left}px)` }}
+              className={`liquid-glass-pill ${drag ? "is-dragging" : ""}`}
+              style={{ width: pill.width, transform: `translateX(${pillLeft}px)${drag ? " scale(1.12, 1.2)" : ""}` }}
             />
           )}
           {tabs.map((tab) => {
@@ -208,7 +286,9 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
               >
                 <div
                   ref={active ? activeTabRef : undefined}
-                  className="flex items-center justify-center gap-2 h-11 px-2 min-[390px]:px-4 rounded-full"
+                  className={`flex items-center justify-center gap-2 h-11 px-2 min-[390px]:px-4 rounded-full transition-transform duration-200 ${
+                    drag && active ? "scale-110" : ""
+                  }`}
                 >
                   <Icon
                     className={`text-xl transition-colors duration-300 ${
