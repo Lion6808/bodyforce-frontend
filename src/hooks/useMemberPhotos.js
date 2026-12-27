@@ -13,6 +13,11 @@ import { supabase } from "../supabaseClient";
 const cache = {}; // id -> dataURL | null
 const inflight = new Map(); // id -> Promise (évite les doubles requêtes)
 
+/** Photo changée ou supprimée dans la fiche : les listes l'affichent sans recharger l'appli. */
+export const updateCachedPhoto = (id, photo) => {
+  cache[id] = photo || null;
+};
+
 export default function useMemberPhotos(ids) {
   const key = [...new Set((ids || []).filter(Boolean))].sort((a, b) => a - b).join(",");
   const [, setVersion] = useState(0);

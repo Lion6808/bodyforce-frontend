@@ -50,5 +50,5 @@ export default function PageTransition({ path, slide, children }) {
     // slide ne doit pas relancer l'animation (rotation de l'écran)
   }, [path]);
 
-  return <div ref={ref}>{children}</div>;
+  return <div ref={ref} data-page-transition>{children}</div>;
 }

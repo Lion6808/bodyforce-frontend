@@ -19,7 +19,7 @@
 // SECTION 1 -- Imports
 // ===================================================================
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -48,6 +48,8 @@ import { supabase, supabaseServices } from "../supabaseClient";
 import MemberMessagesTab from "../components/MemberMessagesTab";
 import { DEFAULT_MEMBER_TYPE, MemberTypeTag } from "../utils/memberTypes";
 import { isMemberExpired } from "../utils/memberRules";
+import { landPhotoFlight, pendingPhoto, preparePhotoFlight, startPhotoFlight } from "../utils/photoFlight";
+import { updateCachedPhoto } from "../hooks/useMemberPhotos";
 import { CameraModal } from "../components/memberForm/CameraModal";
 import { StatusBadge } from "../components/memberForm/MemberFormParts";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
@@ -110,6 +112,16 @@ function MemberFormPage() {
 
   const [showCamera, setShowCamera] = useState(null);
   const [photoZoom, setPhotoZoom] = useState(false);
+
+  // Photo venue de la liste, affichée le temps que la fiche se charge (jamais enregistrée)
+  const [listPhoto] = useState(() => pendingPhoto(member?.id));
+  const loadingMember = Boolean(member?.id) && !form.id;
+  const shownPhoto = form.photo || (loadingMember ? listPhoto : null);
+  // En-tête : le nom déjà connu de la liste, plutôt que « Nouveau membre » pendant le chargement
+  const headerMember = loadingMember ? member : form;
+  const photoRef = useRef(null);
+  const zoomPhotoRef = useRef(null);
+  const zoomFlightRef = useRef(null);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [uploadStatus, setUploadStatus] = useState({
     loading: false,
@@ -160,6 +172,22 @@ function MemberFormPage() {
   // -----------------------------------------------------------------
   // 9.2 -- Effects
   // -----------------------------------------------------------------
+
+  // Ouverture : la fiche s'affiche depuis le haut, et la photo venue de la liste s'y pose
+  useLayoutEffect(() => {
+    document.querySelector("main")?.scrollTo(0, 0);
+    landPhotoFlight(member?.id, photoRef.current);
+  }, [member?.id]);
+
+  // Photo en grand : elle part de sa place dans la fiche, et y revient
+  const togglePhotoZoom = (open) => {
+    zoomFlightRef.current = preparePhotoFlight((open ? photoRef : zoomPhotoRef).current);
+    setPhotoZoom(open);
+  };
+  useLayoutEffect(() => {
+    zoomFlightRef.current?.((photoZoom ? zoomPhotoRef : photoRef).current);
+    zoomFlightRef.current = null;
+  }, [photoZoom]);
 
   // Watch for dark mode class on <html>
   useEffect(() => {
@@ -313,6 +341,7 @@ function MemberFormPage() {
    * the edited member ID so the list can restore scroll position.
    */
   const handleBack = (editedMemberId = null) => {
+    if (returnPath === "/members" && member?.id) startPhotoFlight(member.id, photoRef.current);
     if (returnPath) {
       if (editedMemberId) {
         navigate(returnPath, {
@@ -362,6 +391,7 @@ function MemberFormPage() {
         }
 
         savedMemberId = member.id;
+        updateCachedPhoto(member.id, preparedForm.photo);
         setUploadStatus({
           loading: false,
           error: null,
@@ -875,29 +905,32 @@ function MemberFormPage() {
 
           <div className="flex items-center gap-4 lg:block lg:text-center">
             <div className="relative flex-shrink-0 lg:mx-auto lg:mb-4">
-              {form.photo ? (
+              {shownPhoto ? (
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setPhotoZoom(true)}
+                    onClick={() => togglePhotoZoom(true)}
                     aria-label="Agrandir la photo"
                     className="block rounded-full mx-auto"
                   >
                     <img
-                      src={form.photo}
+                      ref={photoRef}
+                      src={shownPhoto}
                       alt="Photo du membre"
                       className="w-20 h-20 lg:w-32 lg:h-32 object-cover rounded-full border-4 border-gray-200 dark:border-gray-600 shadow-lg mx-auto"
                     />
                   </button>
                   {/* Croix décalée hors de la photo pour éviter un appui par erreur ; suppression toujours confirmée */}
-                  <button
-                    type="button"
-                    onClick={handleRemovePhoto}
-                    aria-label="Supprimer la photo"
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 border-2 border-white dark:border-gray-800 hover:bg-red-600 transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  {form.photo && (
+                    <button
+                      type="button"
+                      onClick={handleRemovePhoto}
+                      aria-label="Supprimer la photo"
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 border-2 border-white dark:border-gray-800 hover:bg-red-600 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="w-20 h-20 lg:w-32 lg:h-32 flex items-center justify-center border-4 border-dashed border-gray-300 dark:border-gray-600 rounded-full text-gray-400 bg-gray-50 dark:bg-gray-700 mx-auto">
@@ -911,9 +944,8 @@ function MemberFormPage() {
 
             <div className="min-w-0">
             <h1 className="text-lg lg:text-xl font-bold text-gray-900 dark:text-white mb-1 lg:mb-2">
-              {form.firstName || form.name
-                ? `${form.firstName} ${form.name}`
-                : "Nouveau membre"}
+              {`${headerMember.firstName || ""} ${headerMember.name || ""}`.trim() ||
+                (loadingMember ? "\u00A0" : "Nouveau membre")}
             </h1>
 
             <div className="text-sm text-gray-500 dark:text-gray-400 mb-2 lg:mb-4">
@@ -925,7 +957,7 @@ function MemberFormPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 lg:block">
-              <StatusBadge isExpired={isExpired} isStudent={form.etudiant} />
+              {!loadingMember && <StatusBadge isExpired={isExpired} isStudent={form.etudiant} />}
               {form.member_type && form.member_type !== DEFAULT_MEMBER_TYPE && (
                 <div className="lg:mt-2">
                   <MemberTypeTag type={form.member_type} className="text-sm px-3 py-1" />
@@ -1209,17 +1241,18 @@ function MemberFormPage() {
 
       {/* ============ Modals ============ */}
       {/* Portail : un parent animé (transform) décalerait le "fixed" hors de l'écran */}
-      {photoZoom && form.photo && createPortal(
+      {photoZoom && shownPhoto && createPortal(
         <div
           role="dialog"
           aria-label="Photo du membre en grand"
-          onClick={() => setPhotoZoom(false)}
+          onClick={() => togglePhotoZoom(false)}
           className="photo-zoom-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out"
         >
           <img
-            src={form.photo}
+            ref={zoomPhotoRef}
+            src={shownPhoto}
             alt="Photo du membre"
-            className="photo-zoom-img w-full max-w-sm aspect-square object-cover rounded-3xl shadow-lg border-4 border-white/80"
+            className="w-full max-w-sm aspect-square object-cover rounded-3xl shadow-lg border-4 border-white/80"
           />
         </div>,
         document.body

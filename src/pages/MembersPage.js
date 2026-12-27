@@ -39,6 +39,7 @@ import ActiveMembersSummary from "../components/ActiveMembersSummary";
 import MembersOverview from "../components/MembersOverview";
 import useMemberPhotos from "../hooks/useMemberPhotos";
 import MemberIdentity from "../components/MemberIdentity";
+import { landPhotoFlight } from "../utils/photoFlight";
 import { MetricTile } from "../components/ui";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import * as XLSX from "xlsx";
@@ -239,10 +240,12 @@ function MembersPage() {
 
     const tryScroll = () => {
       if (done) return;
+      // Le membre est à la fois dans le tableau (PC) et dans les cartes (mobile) : prendre le visible
       const sel = `[data-member-id="${CSS.escape(String(lastId))}"]`;
-      const el = document.querySelector(sel);
+      const el = [...document.querySelectorAll(sel)].find((item) => item.offsetParent !== null);
       if (el) {
         el.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+        landPhotoFlight(lastId, el.querySelector("img"));
         highlight(el);
         sessionStorage.removeItem("membersLastId");
         done = true;

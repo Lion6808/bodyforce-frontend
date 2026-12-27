@@ -17,11 +17,13 @@
 // composant la charge lui-même via le même cache.
 // ===================================================================
 
+import { useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Avatar from "./Avatar";
 import useMemberPhotos from "../hooks/useMemberPhotos";
 import { keyboardClickable } from "../utils/a11y";
+import { startPhotoFlight } from "../utils/photoFlight";
 import { MemberTypeTag } from "../utils/memberTypes";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
@@ -49,6 +51,7 @@ export default function MemberIdentity({
   const navigate = useNavigate();
   const location = useLocation();
   const { role } = useAuth();
+  const photoRef = useRef(null);
   const hasFile = kind === "member" && member?.id;
   // Seul un administrateur ouvre une fiche ; ailleurs, simple affichage
   const canOpen = hasFile && role === "admin";
@@ -66,6 +69,8 @@ export default function MemberIdentity({
 
   const openFile = (e) => {
     e?.stopPropagation?.();
+    // La photo rejoint celle de la fiche
+    startPhotoFlight(member.id, photoRef.current?.querySelector("img"));
     if (onOpen) {
       onOpen(member);
       return;
@@ -83,6 +88,7 @@ export default function MemberIdentity({
   return (
     <div className={cx("flex items-center gap-3 min-w-0", className)}>
       <div
+        ref={photoRef}
         {...clickable}
         className={cx("flex-shrink-0", canOpen && "cursor-pointer hover:opacity-75 hover:scale-105 transition-all")}
         title={canOpen ? "Voir la fiche du membre" : undefined}

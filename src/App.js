@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.21";
+const APP_VERSION = "2.14.22";
 
 const CHANGELOG = {
-  version: "2.14.21",
+  version: "2.14.22",
   date: "Décembre 2026",
   changes: [
+    "Fiche membre : la photo s'agrandit depuis la liste et y revient, et le retour retrouve le membre sur mobile",
     "Barre du bas aux couleurs du club : pastille rouge et, sur Android, effet loupe sur les bords",
     "Mouvements : les pages glissent du côté de l'onglet choisi, les chiffres défilent, les boutons et tuiles réagissent au doigt",
     "Nouvel habillage : fond coloré doux, en-tête et menu en verre (glissez le menu vers la droite pour le fermer)",
