@@ -923,29 +923,8 @@ export default function MessagesPage() {
     return (
       <div className="h-screen bg-white dark:bg-gray-900 flex flex-col overflow-hidden">
         <div className="flex-shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Messages</h1>
-            {isAdmin && (
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowBroadcastModal(true)}
-                  aria-label="Diffusion générale"
-                  title="Diffusion générale"
-                  className="p-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors inline-flex items-center justify-center min-w-[44px] min-h-[44px]"
-                >
-                  <Radio className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={() => setShowMemberSelector(true)}
-                  aria-label="Nouveau groupe"
-                  title="Nouveau groupe"
-                  className="p-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors inline-flex items-center justify-center min-w-[44px] min-h-[44px]"
-                >
-                  <UserPlus className="w-5 h-5" />
-                </button>
-              </div>
-            )}
-          </div>
+          {/* Diffusion et groupes : tablette et PC seulement */}
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-4">Messages</h1>
 
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
