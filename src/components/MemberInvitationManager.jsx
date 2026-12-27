@@ -2,12 +2,14 @@
 import React, { useState } from 'react';
 import { formatDateTimeFr } from "../utils/dateUtils";
 import MemberIdentity, { badgeLabel } from "./MemberIdentity";
+import { ConfirmDialog } from "./ui/ConfirmDialog";
 import { toast } from 'react-toastify';
 import { inviteMember, resendInvitation, cancelInvitation } from '../utils/invitationService';
 import './MemberInvitationManager.css'; // On créera le CSS après
 
 const MemberInvitationManager = ({ member, photo, onUpdate }) => {
   const [loading, setLoading] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [email, setEmail] = useState(member.email || '');
   const [showEmailInput, setShowEmailInput] = useState(!member.email);
 
@@ -43,8 +45,7 @@ const MemberInvitationManager = ({ member, photo, onUpdate }) => {
   };
 
   const handleCancel = async () => {
-    if (!confirm('Êtes-vous sûr de vouloir annuler cette invitation ?')) return;
-    
+    setConfirmingCancel(false);
     setLoading(true);
     const result = await cancelInvitation(member.id);
     
@@ -163,7 +164,7 @@ const MemberInvitationManager = ({ member, photo, onUpdate }) => {
                 {loading ? '⏳' : '🔄'} {loading ? 'Envoi...' : 'Renvoyer'}
               </button>
               <button
-                onClick={handleCancel}
+                onClick={() => setConfirmingCancel(true)}
                 disabled={loading}
                 className="btn btn-danger"
               >
@@ -212,6 +213,17 @@ const MemberInvitationManager = ({ member, photo, onUpdate }) => {
       <div className="invitation-content">
         {renderActions()}
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmingCancel}
+        onConfirm={handleCancel}
+        onCancel={() => setConfirmingCancel(false)}
+        title="Annuler l'invitation"
+        message={`Êtes-vous sûr de vouloir annuler l'invitation de ${member.firstName} ${member.name} ?`}
+        type="warning"
+        confirmLabel="Annuler l'invitation"
+        cancelLabel="Garder"
+      />
     </div>
   );
 };

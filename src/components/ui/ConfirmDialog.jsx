@@ -1,19 +1,36 @@
-// Fenêtre de confirmation commune (suppressions) : toujours nommer ce qui va être supprimé
+// Fenêtre de confirmation commune : toujours nommer ce qui va être supprimé ou modifié
 
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
-import { FaTrash, FaTimes } from "react-icons/fa";
+import { FaQuestion, FaTimes, FaTrash } from "react-icons/fa";
+import GlassSheet, { SHEET_BUTTON } from "./GlassSheet";
+
+const TYPES = {
+  danger: {
+    Icon: FaTrash,
+    tone: "bg-red-500/15 text-red-700 dark:text-red-300",
+    confirmLabel: "Supprimer",
+  },
+  warning: {
+    Icon: FaTimes,
+    tone: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
+    confirmLabel: "Confirmer",
+  },
+  info: {
+    Icon: FaQuestion,
+    tone: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
+    confirmLabel: "Confirmer",
+  },
+};
 
 /**
- * Generic confirmation dialog for destructive actions (delete photo, file, etc.).
- *
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {Function} props.onConfirm
- * @param {Function} props.onCancel
+ * @param {Function} props.onCancel aussi appelé en tirant la fenêtre ou en touchant à côté
  * @param {string} props.title
  * @param {string} props.message
- * @param {"danger"|"warning"} [props.type="danger"]
+ * @param {"danger"|"warning"|"info"} [props.type="danger"]
+ * @param {string} [props.confirmLabel]
+ * @param {string} [props.cancelLabel="Annuler"]
  */
 export function ConfirmDialog({
   isOpen,
@@ -22,70 +39,30 @@ export function ConfirmDialog({
   title,
   message,
   type = "danger",
+  confirmLabel,
+  cancelLabel = "Annuler",
 }) {
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onKey = (e) => e.key === "Escape" && onCancel();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onCancel]);
+  const { Icon, tone, confirmLabel: defaultLabel } = TYPES[type];
 
-  if (!isOpen) return null;
-
-  // Portail : la page est animée (transform), un "fixed" y serait calé sur la page et non sur l'écran
-  return createPortal(
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div role="alertdialog" aria-modal="true" aria-label={title} className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full">
-        <div className="p-6">
-          {/* Icon and title */}
-          <div className="flex items-center gap-4 mb-4">
-            <div
-              className={`p-3 rounded-full ${
-                type === "danger"
-                  ? "bg-red-100 dark:bg-red-900/30"
-                  : "bg-orange-100 dark:bg-orange-900/30"
-              }`}
-            >
-              {type === "danger" ? (
-                <FaTrash className="w-6 h-6 text-red-600 dark:text-red-400" />
-              ) : (
-                <FaTimes className="w-6 h-6 text-orange-600 dark:text-orange-400" />
-              )}
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {title}
-              </h3>
-            </div>
-          </div>
-
-          <p className="text-gray-600 dark:text-gray-300 mb-6 whitespace-pre-line break-words">{message}</p>
-
-          {/* Action buttons */}
-          <div className="flex gap-3 justify-end">
-            <button
-              type="button"
-              autoFocus
-              onClick={onCancel}
-              className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-            >
-              Annuler
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              className={`px-4 py-2 text-white rounded-lg transition-colors ${
-                type === "danger"
-                  ? "bg-red-600 hover:bg-red-700"
-                  : "bg-orange-600 hover:bg-orange-700"
-              }`}
-            >
-              {type === "danger" ? "Supprimer" : "Confirmer"}
-            </button>
-          </div>
-        </div>
+  return (
+    <GlassSheet open={isOpen} onClose={onCancel} label={title} role="alertdialog">
+      <div className="flex items-center gap-4 mb-3">
+        <span className={`w-12 h-12 flex-shrink-0 rounded-full flex items-center justify-center ${tone}`}>
+          <Icon className="w-5 h-5" />
+        </span>
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white">{title}</h3>
       </div>
-    </div>,
-    document.body
+
+      <p className="text-gray-700 dark:text-gray-200 mb-5 whitespace-pre-line break-words">{message}</p>
+
+      <div className="flex gap-3">
+        <button type="button" data-autofocus onClick={onCancel} className={SHEET_BUTTON.neutral}>
+          {cancelLabel}
+        </button>
+        <button type="button" onClick={onConfirm} className={SHEET_BUTTON[type]}>
+          {confirmLabel || defaultLabel}
+        </button>
+      </div>
+    </GlassSheet>
   );
 }

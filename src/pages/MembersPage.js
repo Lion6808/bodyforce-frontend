@@ -56,6 +56,15 @@ import MemberStatusPills from "../components/MemberStatusPills";
 /** Number of members displayed per page. */
 const ITEMS_PER_PAGE = 20;
 
+/** Texte de la fenêtre de confirmation du réabonnement rapide. */
+const describeRenewal = (member) => {
+  const year = new Date().getFullYear();
+  return (
+    `Réabonner ${member.firstName} ${member.name} pour l'année ${year} ?\n\n` +
+    `Abonnement : Année civile\nDu 01/01/${year} au ${formatIsoDateFr(getSubscriptionEndDate(year))} (permanence de janvier)`
+  );
+};
+
 /** Texte de la fenêtre de confirmation : noms des membres (8 au plus). */
 const describeMembersToDelete = (list) => {
   const names = list.slice(0, 8).map((m) => `${m.firstName || ""} ${m.name || ""}`.trim());
@@ -117,6 +126,7 @@ function MembersPage() {
   const [filteredMembers, setFilteredMembers] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [membersToDelete, setMembersToDelete] = useState([]);
+  const [memberToRenew, setMemberToRenew] = useState(null);
   const [search, setSearch] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
   const [activeFilter, setActiveFilter] = useState(null);
@@ -668,14 +678,11 @@ function MembersPage() {
     }
   };
 
-  /** Quick-renew a member's subscription for the current calendar year. */
-  const handleQuickRenew = async (member) => {
+  /** Quick-renew the confirmed member's subscription for the current calendar year. */
+  const handleConfirmRenew = async () => {
+    const member = memberToRenew;
+    setMemberToRenew(null);
     const currentYear = new Date().getFullYear();
-    const confirmMsg =
-      `Réabonner ${member.firstName} ${member.name} pour l'année ${currentYear} ?\n\n` +
-      `Abonnement : Année civile\nDu 01/01/${currentYear} au ${formatIsoDateFr(getSubscriptionEndDate(currentYear))} (permanence de janvier)`;
-
-    if (!window.confirm(confirmMsg)) return;
 
     try {
       const updatedData = {
@@ -1114,7 +1121,7 @@ function MembersPage() {
                           <div className="flex items-center gap-2">
                             {isExpired && !isMaintenance(member) && (
                               <button
-                                onClick={() => handleQuickRenew(member)}
+                                onClick={() => setMemberToRenew(member)}
                                 className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 transition-colors p-2 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
                                 title="Réabonner pour l'année en cours"
                               >
@@ -1288,7 +1295,7 @@ function MembersPage() {
                   <div className="pt-3 border-t border-gray-200 dark:border-gray-600 space-y-2">
                     {isExpired && !isMaintenance(member) && (
                       <button
-                        onClick={() => handleQuickRenew(member)}
+                        onClick={() => setMemberToRenew(member)}
                         className="w-full bg-green-500 hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700 text-white px-3 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-colors font-medium"
                         title="Réabonner pour l'année en cours"
                       >
@@ -1394,6 +1401,16 @@ function MembersPage() {
         onCancel={() => setMembersToDelete([])}
         title={membersToDelete.length > 1 ? `Supprimer ${membersToDelete.length} membres` : "Supprimer le membre"}
         message={describeMembersToDelete(membersToDelete)}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(memberToRenew)}
+        onConfirm={handleConfirmRenew}
+        onCancel={() => setMemberToRenew(null)}
+        title="Réabonner le membre"
+        message={memberToRenew ? describeRenewal(memberToRenew) : ""}
+        type="info"
+        confirmLabel="Réabonner"
       />
     </div>
   );

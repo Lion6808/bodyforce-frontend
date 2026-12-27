@@ -503,7 +503,7 @@
   padding: 15px 20px;
   box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
   cursor: pointer;
-  z-index: 1000;
+  z-index: 45; /* sous les fenêtres et leur voile */
   display: flex;
   align-items: center;
   gap: 10px;

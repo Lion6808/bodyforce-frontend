@@ -1,4 +1,5 @@
 // 📄 src/pages/MessagesPage.jsx — Version corrigée avec vraies fonctionnalités
+import GlassSheet, { SHEET_BUTTON } from "../components/ui/GlassSheet";
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import useMemberPhotos from "../hooks/useMemberPhotos";
 import MemberIdentity from "../components/MemberIdentity";
@@ -1361,161 +1362,155 @@ export default function MessagesPage() {
       </div>
 
       {/* Modales - Diffusion */}
-      {showBroadcastModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                <Radio className="w-5 h-5 text-blue-500" />
-                Diffusion générale
-              </h3>
-              <button
-                onClick={() => setShowBroadcastModal(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
+      <GlassSheet open={showBroadcastModal} onClose={() => setShowBroadcastModal(false)} label="Diffusion générale">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <Radio className="w-5 h-5 text-blue-500" />
+            Diffusion générale
+          </h3>
+          <button
+            onClick={() => setShowBroadcastModal(false)}
+            className="w-11 h-11 rounded-2xl flex items-center justify-center text-gray-700 dark:text-gray-200 bg-white/50 hover:bg-white/80 dark:bg-white/10 dark:hover:bg-white/20"
+            aria-label="Fermer"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
 
-            <div className="space-y-4">
-              <input
-                type="text"
-                placeholder="Sujet (requis)"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-              />
+        <div className="space-y-4">
+          <input
+            type="text"
+            placeholder="Sujet (requis)"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/70 dark:bg-gray-900/40 text-gray-900 dark:text-gray-100"
+          />
 
-              <textarea
-                placeholder="Message de diffusion..."
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                rows={4}
-                className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-              />
+          <textarea
+            placeholder="Message de diffusion..."
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={4}
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none bg-white/70 dark:bg-gray-900/40 text-gray-900 dark:text-gray-100"
+          />
 
-              <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <input
-                  type="checkbox"
-                  checked={excludeAuthor}
-                  onChange={(e) => setExcludeAuthor(e.target.checked)}
-                  className="rounded border-gray-300 text-blue-500 focus:ring-blue-500"
-                />
-                Ne pas m'envoyer ce message
-              </label>
+          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+            <input
+              type="checkbox"
+              checked={excludeAuthor}
+              onChange={(e) => setExcludeAuthor(e.target.checked)}
+              className="rounded border-gray-300 text-blue-500 focus:ring-blue-500"
+            />
+            Ne pas m'envoyer ce message
+          </label>
 
-              <div className="flex gap-3 pt-4">
-                <button
-                  onClick={() => setShowBroadcastModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Annuler
-                </button>
-                <button
-                  onClick={() => {
-                    setIsBroadcast(true);
-                    onSend();
-                  }}
-                  disabled={!subject.trim() || !body.trim() || sending}
-                  className="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  {sending ? "Envoi..." : "Diffuser"}
-                </button>
-              </div>
-            </div>
+          <div className="flex gap-3 pt-2">
+            <button
+              onClick={() => setShowBroadcastModal(false)}
+              className={SHEET_BUTTON.neutral}
+            >
+              Annuler
+            </button>
+            <button
+              onClick={() => {
+                setIsBroadcast(true);
+                onSend();
+              }}
+              disabled={!subject.trim() || !body.trim() || sending}
+              className={SHEET_BUTTON.info}
+            >
+              {sending ? "Envoi..." : "Diffuser"}
+            </button>
           </div>
         </div>
-      )}
+      </GlassSheet>
 
       {/* Modale - Sélecteur de membres */}
-      {showMemberSelector && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-lg mx-4 shadow-2xl">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-blue-500" />
-                Nouveau groupe
-              </h3>
+      <GlassSheet open={showMemberSelector} onClose={() => setShowMemberSelector(false)} label="Nouveau groupe" maxWidth="max-w-lg">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <UserPlus className="w-5 h-5 text-blue-500" />
+            Nouveau groupe
+          </h3>
+          <button
+            onClick={() => setShowMemberSelector(false)}
+            className="w-11 h-11 rounded-2xl flex items-center justify-center text-gray-700 dark:text-gray-200 bg-white/50 hover:bg-white/80 dark:bg-white/10 dark:hover:bg-white/20"
+            aria-label="Fermer"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <p className="text-sm text-gray-700 dark:text-gray-200">
+            Sélectionnez les membres à qui envoyer un message
+          </p>
+
+          <div data-sheet-scroll className="max-h-64 overflow-y-auto overscroll-contain touch-pan-y bg-white/50 dark:bg-white/5 rounded-2xl">
+            {filteredConversations
+              .filter((c) => c.otherId !== ADMIN_SENTINEL)
+              .map((conv) => (
+                <label
+                  key={conv.otherId}
+                  className="flex items-center gap-3 p-3 hover:bg-white/60 dark:hover:bg-white/10 cursor-pointer border-b border-gray-900/10 dark:border-white/10 last:border-b-0"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(conv.otherId)}
+                    onChange={() => toggleMemberSelection(conv.otherId)}
+                    className="rounded border-gray-300 text-blue-500 focus:ring-blue-500"
+                  />
+                  <Avatar
+                    member={conv}
+                    size="sm"
+                    showOnline={isMemberOnline(conv.otherId)}
+                  />
+                  <div className="flex-1">
+                    <div className="font-medium text-gray-900 dark:text-gray-100">
+                      {conv.otherFirstName} {conv.otherName}
+                    </div>
+                    <div className="text-xs text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                      <OnlineIndicator isOnline={isMemberOnline(conv.otherId)} />
+                      {isMemberOnline(conv.otherId) ? "En ligne" : "Hors ligne"}
+                    </div>
+                  </div>
+                </label>
+              ))}
+            {filteredConversations.length > shownConvs && (
               <button
-                onClick={() => setShowMemberSelector(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                type="button"
+                onClick={() => setShownConvs((n) => n + CONV_PAGE)}
+                className="w-full py-3 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30"
               >
-                <X className="w-6 h-6" />
+                Afficher plus (encore {filteredConversations.length - shownConvs})
               </button>
-            </div>
+            )}
+          </div>
 
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Sélectionnez les membres à qui envoyer un message
-              </p>
-
-              <div className="max-h-64 overflow-y-auto border border-gray-200 dark:border-gray-600 rounded-xl">
-                {filteredConversations
-                  .filter((c) => c.otherId !== ADMIN_SENTINEL)
-                  .map((conv) => (
-                    <label
-                      key={conv.otherId}
-                      className="flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-b-0"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.has(conv.otherId)}
-                        onChange={() => toggleMemberSelection(conv.otherId)}
-                        className="rounded border-gray-300 text-blue-500 focus:ring-blue-500"
-                      />
-                      <Avatar
-                        member={conv}
-                        size="sm"
-                        showOnline={isMemberOnline(conv.otherId)}
-                      />
-                      <div className="flex-1">
-                        <div className="font-medium text-gray-900 dark:text-gray-100">
-                          {conv.otherFirstName} {conv.otherName}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                          <OnlineIndicator isOnline={isMemberOnline(conv.otherId)} />
-                          {isMemberOnline(conv.otherId) ? "En ligne" : "Hors ligne"}
-                        </div>
-                      </div>
-                    </label>
-                  ))}
-                {filteredConversations.length > shownConvs && (
-                  <button
-                    type="button"
-                    onClick={() => setShownConvs((n) => n + CONV_PAGE)}
-                    className="w-full py-3 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30"
-                  >
-                    Afficher plus (encore {filteredConversations.length - shownConvs})
-                  </button>
-                )}
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button
-                  onClick={() => {
-                    setShowMemberSelector(false);
-                    clearSelection();
-                  }}
-                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Annuler
-                </button>
-                <button
-                  onClick={() => {
-                    setSelectMode(true);
-                    setShowMemberSelector(false);
-                    setActiveOtherId(null);
-                  }}
-                  disabled={selectedIds.size === 0}
-                  className="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  Créer le groupe ({selectedIds.size})
-                </button>
-              </div>
-            </div>
+          <div className="flex gap-3 pt-2">
+            <button
+              onClick={() => {
+                setShowMemberSelector(false);
+                clearSelection();
+              }}
+              className={SHEET_BUTTON.neutral}
+            >
+              Annuler
+            </button>
+            <button
+              onClick={() => {
+                setSelectMode(true);
+                setShowMemberSelector(false);
+                setActiveOtherId(null);
+              }}
+              disabled={selectedIds.size === 0}
+              className={SHEET_BUTTON.info}
+            >
+              Créer le groupe ({selectedIds.size})
+            </button>
           </div>
         </div>
-      )}
+      </GlassSheet>
     </div>
   );
 }

@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.22";
+const APP_VERSION = "2.14.23";
 
 const CHANGELOG = {
-  version: "2.14.22",
+  version: "2.14.23",
   date: "Décembre 2026",
   changes: [
+    "Fenêtres en verre (confirmations, outils, messages, installation) : tirez vers le bas pour fermer",
     "Fiche membre : la photo s'agrandit depuis la liste et y revient, et le retour retrouve le membre sur mobile",
     "Barre du bas aux couleurs du club : pastille rouge et, sur Android, effet loupe sur les bords",
     "Mouvements : les pages glissent du côté de l'onglet choisi, les chiffres défilent, les boutons et tuiles réagissent au doigt",
@@ -555,7 +556,7 @@ function App() {
         </Routes>
       </Suspense>
 
-      {/* Banniere d'installation PWA */}
+      {/* Fenêtre d'installation PWA */}
       <InstallPrompt
         show={showInstallPrompt && isInstallable && !isInstalled}
         onInstall={handleInstallFromPrompt}

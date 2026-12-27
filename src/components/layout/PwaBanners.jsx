@@ -1,55 +1,35 @@
-// Bannière d'installation PWA et toast PWA — extrait de App.js
+// Fenêtre d'installation PWA et toast PWA — extrait de App.js
 
 import { FaTimes, FaDownload, FaCheck, FaTimes as FaTimesIcon } from "react-icons/fa";
+import GlassSheet, { SHEET_BUTTON } from "../ui/GlassSheet";
 
-/** Banniere d'invitation a installer la PWA */
+/** Fenêtre d'invitation à installer la PWA */
 export function InstallPrompt({ show, onInstall, onDismiss }) {
-  if (!show) return null;
-
   return (
-    <div className="fixed bottom-20 lg:bottom-4 left-4 right-4 lg:left-auto lg:right-4 lg:w-96 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 z-50 border border-gray-200 dark:border-gray-700 animate-slide-up">
-      <div className="flex items-start gap-4">
-        <div className="flex-shrink-0">
-          <img
-            src="/images/logo.png"
-            alt="Logo"
-            className="w-12 h-12 rounded-xl"
-            onError={(e) => {
-              e.target.style.display = "none";
-            }}
-          />
-        </div>
-        <div className="flex-1">
-          <h3 className="font-bold text-gray-900 dark:text-white mb-1">
-            Installer Body Force
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            Accédez rapidement à l'application depuis votre écran d'accueil
-          </p>
-          <div className="flex gap-2">
-            <button
-              onClick={onInstall}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-            >
-              Installer
-            </button>
-            <button
-              onClick={onDismiss}
-              className="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors"
-            >
-              Plus tard
-            </button>
-          </div>
-        </div>
-        <button
-          onClick={onDismiss}
-          className="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          aria-label="Fermer"
-        >
-          <FaTimes />
+    <GlassSheet open={Boolean(show)} onClose={onDismiss} label="Installer Body Force">
+      <div className="flex items-center gap-4 mb-3">
+        <img
+          src="/images/logo.png"
+          alt=""
+          className="w-12 h-12 flex-shrink-0 rounded-xl object-contain"
+          onError={(e) => {
+            e.target.style.display = "none";
+          }}
+        />
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white">Installer Body Force</h3>
+      </div>
+      <p className="text-gray-700 dark:text-gray-200 mb-5">
+        Accédez rapidement à l'application depuis votre écran d'accueil
+      </p>
+      <div className="flex gap-3">
+        <button type="button" onClick={onDismiss} className={SHEET_BUTTON.neutral}>
+          Plus tard
+        </button>
+        <button type="button" onClick={onInstall} className={SHEET_BUTTON.danger}>
+          Installer
         </button>
       </div>
-    </div>
+    </GlassSheet>
   );
 }
 
