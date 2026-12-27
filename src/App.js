@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.20";
+const APP_VERSION = "2.14.21";
 
 const CHANGELOG = {
-  version: "2.14.20",
+  version: "2.14.21",
   date: "Décembre 2026",
   changes: [
+    "Barre du bas aux couleurs du club : pastille rouge et, sur Android, effet loupe sur les bords",
     "Mouvements : les pages glissent du côté de l'onglet choisi, les chiffres défilent, les boutons et tuiles réagissent au doigt",
     "Nouvel habillage : fond coloré doux, en-tête et menu en verre (glissez le menu vers la droite pour le fermer)",
     "Mobile : glissez le doigt sur la barre du bas pour changer d'onglet, la page s'ouvre au relâchement",

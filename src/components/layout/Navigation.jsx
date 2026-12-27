@@ -21,6 +21,7 @@ import {
   FaEllipsisH,
   FaFilePdf,
 } from "react-icons/fa";
+import useGlassLens from "./useGlassLens";
 
 /**
  * Retourne les onglets de la barre de navigation mobile selon le role.
@@ -121,6 +122,10 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
   const activeId =
     drag?.id ??
     (showMoreMenu ? "more" : tabs.find((tab) => !tab.isMore && isActive(tab.path))?.id);
+
+  // Bords de la barre en loupe (navigateurs Chromium)
+  const navRef = useRef(null);
+  const lens = useGlassLens(navRef, "bottom-bar-lens");
 
   // Pastille active : calée sur l'onglet actif, elle glisse de l'un à l'autre (CSS)
   const barRef = useRef(null);
@@ -225,21 +230,21 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
                     onClick={() => handleMoreItemClick(item)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${
                       isActive(item.path)
-                        ? "bg-blue-500/15 dark:bg-blue-400/15"
+                        ? "bg-red-500/15 dark:bg-red-400/20"
                         : "hover:bg-gray-500/10 dark:hover:bg-gray-400/10"
                     }`}
                   >
                     <Icon
                       className={`text-xl ${
                         isActive(item.path)
-                          ? "text-blue-600 dark:text-blue-400"
+                          ? "text-red-700 dark:text-red-300"
                           : item.color
                       }`}
                     />
                     <span
                       className={`font-medium ${
                         isActive(item.path)
-                          ? "text-blue-600 dark:text-blue-400"
+                          ? "text-red-700 dark:text-red-300"
                           : "text-gray-800 dark:text-gray-100"
                       }`}
                     >
@@ -254,7 +259,12 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
       )}
 
       {/* Barre d'onglets — pilule flottante en verre liquide, au-dessus du voile du menu */}
-      <nav className="liquid-glass z-50 mx-4 mb-3 rounded-full">
+      {lens.filter}
+      <nav
+        ref={navRef}
+        style={lens.style}
+        className={`liquid-glass liquid-glass-bar ${lens.style ? "has-lens" : ""} z-50 mx-4 mb-3 rounded-full`}
+      >
         <div
           ref={barRef}
           className="relative flex justify-around items-center h-16 px-2 touch-none select-none"
@@ -292,12 +302,12 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
                 >
                   <Icon
                     className={`text-xl transition-colors duration-300 ${
-                      active ? "text-blue-700 dark:text-blue-300" : "text-gray-600 dark:text-gray-300"
+                      active ? "text-white" : "text-gray-700 dark:text-gray-200"
                     }`}
                   />
                   {active && !tab.isMore && (
                     <span
-                      className="text-sm font-semibold text-blue-700 dark:text-blue-300"
+                      className="text-sm font-semibold text-white"
                     >
                       {tab.name}
                     </span>
