@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.25";
+const APP_VERSION = "2.14.26";
 
 const CHANGELOG = {
-  version: "2.14.25",
+  version: "2.14.26",
   date: "Décembre 2026",
   changes: [
+    "Barre du bas affinée et sélecteur Actifs / Total : la pastille devient une loupe de verre (pastille claire sur iPhone)",
     "Barre du bas : la pastille rouge devient translucide",
     "Messages sur téléphone : retrait des boutons Diffusion et Nouveau groupe (toujours sur tablette et PC)",
     "Fenêtres en verre (confirmations, outils, messages, installation) : tirez vers le bas pour fermer",

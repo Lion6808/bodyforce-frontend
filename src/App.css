@@ -1282,76 +1282,38 @@
 }
 /* Barre du bas : verre légèrement rosé, aux couleurs du club */
 .liquid-glass-bar {
-  --glass-tint: rgba(255, 238, 238, 0.52);
+  --glass-tint: rgba(255, 250, 250, 0.78);
   --glass-shadow: rgba(127, 29, 29, 0.2);
 }
 .dark .liquid-glass-bar {
-  --glass-tint: rgba(50, 14, 20, 0.55);
+  --glass-tint: rgba(51, 65, 85, 0.78);
   --glass-shadow: rgba(0, 0, 0, 0.45);
 }
 /* Avec la loupe (useGlassLens) : plus transparente, pour voir les bords se courber */
 .liquid-glass-bar.has-lens {
-  --glass-tint: rgba(255, 240, 240, 0.36);
+  --glass-tint: rgba(255, 250, 250, 0.72);
   --glass-sheen: rgba(255, 255, 255, 0.3);
 }
 .dark .liquid-glass-bar.has-lens {
-  --glass-tint: rgba(50, 14, 20, 0.42);
+  --glass-tint: rgba(51, 65, 85, 0.72);
   --glass-sheen: rgba(255, 255, 255, 0.08);
 }
-/* Pastille de l'onglet actif, rouge du club (largeur et position données par Navigation.jsx) */
-.liquid-glass-pill {
-  --pill-tint: rgba(185, 28, 28, 0.6); /* plus transparent, le texte blanc devient illisible */
+/* Pastille active en verre liquide (LiquidPill.jsx) ; .is-glass : vaso a pris le relais */
+.liquid-pill {
   position: absolute;
-  z-index: -1; /* derrière les icônes, devant le verre */
-  top: 50%;
+  z-index: 1;
+  top: 0;
   left: 0;
-  height: 2.75rem;
-  margin-top: -1.375rem;
   border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%), var(--pill-tint);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.8),
-    inset 0 -1px 2px rgba(127, 29, 29, 0.35),
-    0 3px 12px rgba(220, 38, 38, 0.4);
-  transition:
-    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
-    width 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
   pointer-events: none;
 }
-.dark .liquid-glass-pill {
-  --pill-tint: rgba(185, 28, 28, 0.5);
+.liquid-pill:not(.is-glass) {
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
-/* Sous le doigt : lentille plus claire et gonflée, qui suit presque sans retard */
-.liquid-glass-pill.is-dragging {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.2)), var(--pill-tint);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.95),
-    inset 0 0 10px rgba(255, 255, 255, 0.35),
-    0 6px 20px rgba(220, 38, 38, 0.5);
-  transition:
-    transform 0.09s ease-out,
-    width 0.2s ease-out;
-}
-/* Pastille d'un sélecteur à deux choix (Actifs / Total) */
-.liquid-switch-pill {
-  position: absolute;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  left: 0.25rem;
-  width: calc(50% - 0.25rem);
-  border-radius: 0.75rem;
-  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.7));
-  box-shadow:
-    inset 0 1px 1px #fff,
-    inset 0 -1px 2px rgba(59, 130, 246, 0.2),
-    0 2px 6px rgba(15, 23, 42, 0.16);
-  transition: transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
-}
-.dark .liquid-switch-pill {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.35);
+.dark .liquid-pill:not(.is-glass) {
+  background: rgba(255, 255, 255, 0.16);
 }
 /* Fond d'ambiance des pages connectées : taches de couleur douces et fixes, qui donnent au
    verre quelque chose à laisser voir. Les pages doivent garder un fond transparent. */
@@ -1386,7 +1348,6 @@ main [role="button"]:has(button:active) {
 /* Navigateur sans flou, ou transparence réduite dans les réglages du téléphone : fond plein */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass { background: var(--glass-solid); }
-  .liquid-glass-pill, .dark .liquid-glass-pill { --pill-tint: rgba(220, 38, 38, 0.92); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass {
@@ -1394,9 +1355,7 @@ main [role="button"]:has(button:active) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .liquid-glass-pill, .dark .liquid-glass-pill { --pill-tint: rgba(220, 38, 38, 0.92); }
 }
 @media (prefers-reduced-motion: reduce) {
   main button:not(:disabled):active, main [role="button"]:active { scale: none; }
-  .liquid-glass-pill, .liquid-glass-pill.is-dragging, .liquid-switch-pill { transition: none; }
 }

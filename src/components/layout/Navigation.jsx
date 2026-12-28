@@ -1,6 +1,6 @@
 // Navigation de l'application : barre du bas (mobile), barre latérale (desktop), menu mobile — extrait de App.js
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import {
   FaHome,
@@ -22,6 +22,7 @@ import {
   FaFilePdf,
 } from "react-icons/fa";
 import useGlassLens from "./useGlassLens";
+import LiquidPill from "../ui/LiquidPill";
 
 /**
  * Retourne les onglets de la barre de navigation mobile selon le role.
@@ -86,6 +87,9 @@ export const getMenuItems = (isAdmin, isDesktop = false) => [
 /** Déplacement du doigt à partir duquel un appui sur la barre devient un glissement */
 const DRAG_THRESHOLD_PX = 8;
 
+/** Temps laissé à la loupe pour arriver sur l'icône avant que le nom de l'onglet se déplie */
+const NAME_DELAY_MS = 260;
+
 /** Barre de navigation fixee en bas sur mobile avec menu "Plus" pour admin */
 export function BottomNavigationBar({ isAdmin, currentPath }) {
   const tabs = getBottomNavTabs(isAdmin);
@@ -123,6 +127,18 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
     drag?.id ??
     (showMoreMenu ? "more" : tabs.find((tab) => !tab.isMore && isActive(tab.path))?.id);
 
+  // Onglet dont le nom est déplié : aucun pendant le trajet, la loupe passe sur les icônes seules
+  const dragging = Boolean(drag);
+  const [namedId, setNamedId] = useState(activeId);
+  useEffect(() => {
+    if (dragging) {
+      setNamedId(null);
+      return undefined;
+    }
+    const timer = setTimeout(() => setNamedId(activeId), NAME_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [activeId, dragging]);
+
   // Bords de la barre en loupe (navigateurs Chromium)
   const navRef = useRef(null);
   const lens = useGlassLens(navRef, "bottom-bar-lens");
@@ -135,14 +151,19 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
   useLayoutEffect(() => {
     const measure = () => {
       const el = activeTabRef.current;
-      setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+      const bar = barRef.current;
+      setPill(
+        el
+          ? { left: el.offsetLeft, width: el.offsetWidth, trackWidth: bar.offsetWidth, trackHeight: bar.offsetHeight }
+          : null
+      );
     };
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
-    // Rotation de l'écran, police chargée après coup…
+    // Rotation de l'écran, police chargée après coup, nom d'un onglet qui se plie ou se déplie
     const observer = new ResizeObserver(measure);
     observer.observe(barRef.current);
-    if (activeTabRef.current) observer.observe(activeTabRef.current);
+    barRef.current.querySelectorAll("button > div").forEach((tab) => observer.observe(tab));
     return () => observer.disconnect();
   }, [activeId, isAdmin]);
 
@@ -201,10 +222,9 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
   };
 
   // Pendant le glissement, la pastille est centrée sous le doigt sans sortir de la barre
-  const barWidth = barRef.current?.offsetWidth ?? 0;
   const pillLeft =
     drag && pill
-      ? Math.min(barWidth - pill.width - 8, Math.max(8, drag.x - pill.width / 2))
+      ? Math.min(pill.trackWidth - pill.width - 8, Math.max(8, drag.x - pill.width / 2))
       : pill?.left;
 
   return (
@@ -219,7 +239,7 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
 
       {/* Menu "Plus" (overflow) — verre liquide (.liquid-glass, App.css) */}
       {showMoreMenu && (
-        <div className="fixed bottom-24 left-0 right-0 z-50 mx-4 mb-2">
+        <div className="fixed bottom-20 left-0 right-0 z-50 mx-auto w-[calc(100%-2rem)] max-w-md mb-2">
           <div className="liquid-glass liquid-glass-menu rounded-3xl">
             <div className="p-2">
               {moreMenuItems.map((item) => {
@@ -260,14 +280,17 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
 
       {/* Barre d'onglets — pilule flottante en verre liquide, au-dessus du voile du menu */}
       {lens.filter}
-      <nav
-        ref={navRef}
-        style={lens.style}
-        className={`liquid-glass liquid-glass-bar ${lens.style ? "has-lens" : ""} z-50 mx-4 mb-3 rounded-full`}
-      >
+      <nav className="relative mx-auto w-[calc(100%-2rem)] max-w-md mb-3">
+        {/* Verre de la barre à part : posé sur <nav>, il masquerait la page à la loupe */}
+        <div
+          ref={navRef}
+          aria-hidden="true"
+          style={{ ...lens.style, position: "absolute", inset: 0 }}
+          className={`liquid-glass liquid-glass-bar ${lens.style ? "has-lens" : ""} rounded-full`}
+        />
         <div
           ref={barRef}
-          className="relative flex justify-around items-center h-16 px-2 touch-none select-none"
+          className="relative isolate flex justify-around items-center h-[52px] px-2 touch-none select-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -275,10 +298,13 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
           onClickCapture={handleClickCapture}
         >
           {pill && (
-            <span
-              aria-hidden="true"
-              className={`liquid-glass-pill ${drag ? "is-dragging" : ""}`}
-              style={{ width: pill.width, transform: `translateX(${pillLeft}px)${drag ? " scale(1.12, 1.2)" : ""}` }}
+            <LiquidPill
+              left={pillLeft}
+              width={pill.width}
+              trackWidth={pill.trackWidth}
+              trackHeight={pill.trackHeight}
+              over={4}
+              cross={3}
             />
           )}
           {tabs.map((tab) => {
@@ -296,18 +322,22 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
               >
                 <div
                   ref={active ? activeTabRef : undefined}
-                  className={`flex items-center justify-center gap-2 h-11 px-2 min-[390px]:px-4 rounded-full transition-transform duration-200 ${
+                  className={`flex items-center justify-center h-11 min-w-[50px] px-2.5 rounded-full transition-transform duration-200 ${
                     drag && active ? "scale-110" : ""
                   }`}
                 >
                   <Icon
                     className={`text-xl transition-colors duration-300 ${
-                      active ? "text-white" : "text-gray-700 dark:text-gray-200"
+                      active ? "text-red-700 dark:text-red-300" : "text-gray-700 dark:text-gray-200"
                     }`}
                   />
-                  {active && !tab.isMore && (
+                  {!tab.isMore && (
                     <span
-                      className="text-sm font-semibold text-white"
+                      className={`overflow-hidden whitespace-nowrap text-sm font-semibold text-red-700 dark:text-red-300 transition-all duration-300 motion-reduce:transition-none ${
+                        active && !dragging && namedId === tab.id
+                          ? "max-w-[6rem] ml-1.5 opacity-100"
+                          : "max-w-0 ml-0 opacity-0"
+                      }`}
                     >
                       {tab.name}
                     </span>

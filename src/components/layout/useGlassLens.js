@@ -8,7 +8,7 @@ import { useLayoutEffect, useState } from "react";
 const EDGE_PX = 24; // largeur de la zone courbée
 const STRENGTH_PX = 60; // amplitude du filtre (déplacement maximal : la moitié)
 
-const isSupported = () =>
+export const isLensSupported = () =>
   /Chrome\//.test(navigator.userAgent) &&
   !window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches &&
   !(navigator.deviceMemory < 4); // téléphones modestes : on garde un défilement fluide
@@ -51,7 +51,7 @@ export default function useGlassLens(ref, id) {
 
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element || !isSupported() || typeof ResizeObserver === "undefined") return undefined;
+    if (!element || !isLensSupported() || typeof ResizeObserver === "undefined") return undefined;
     const update = () => {
       const width = element.offsetWidth;
       const height = element.offsetHeight;
