@@ -1300,6 +1300,7 @@
 }
 /* Pastille de l'onglet actif, rouge du club (largeur et position données par Navigation.jsx) */
 .liquid-glass-pill {
+  --pill-tint: rgba(185, 28, 28, 0.6); /* plus transparent, le texte blanc devient illisible */
   position: absolute;
   z-index: -1; /* derrière les icônes, devant le verre */
   top: 50%;
@@ -1307,7 +1308,7 @@
   height: 2.75rem;
   margin-top: -1.375rem;
   border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 50%), rgba(220, 38, 38, 0.92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%), var(--pill-tint);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.8),
     inset 0 -1px 2px rgba(127, 29, 29, 0.35),
@@ -1317,9 +1318,12 @@
     width 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
   pointer-events: none;
 }
+.dark .liquid-glass-pill {
+  --pill-tint: rgba(185, 28, 28, 0.5);
+}
 /* Sous le doigt : lentille plus claire et gonflée, qui suit presque sans retard */
 .liquid-glass-pill.is-dragging {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.2)), rgba(220, 38, 38, 0.8);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.2)), var(--pill-tint);
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 0.95),
     inset 0 0 10px rgba(255, 255, 255, 0.35),
@@ -1382,6 +1386,7 @@ main [role="button"]:has(button:active) {
 /* Navigateur sans flou, ou transparence réduite dans les réglages du téléphone : fond plein */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass { background: var(--glass-solid); }
+  .liquid-glass-pill, .dark .liquid-glass-pill { --pill-tint: rgba(220, 38, 38, 0.92); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass {
@@ -1389,6 +1394,7 @@ main [role="button"]:has(button:active) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .liquid-glass-pill, .dark .liquid-glass-pill { --pill-tint: rgba(220, 38, 38, 0.92); }
 }
 @media (prefers-reduced-motion: reduce) {
   main button:not(:disabled):active, main [role="button"]:active { scale: none; }

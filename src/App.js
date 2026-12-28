@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.24";
+const APP_VERSION = "2.14.25";
 
 const CHANGELOG = {
-  version: "2.14.24",
+  version: "2.14.25",
   date: "Décembre 2026",
   changes: [
+    "Barre du bas : la pastille rouge devient translucide",
     "Messages sur téléphone : retrait des boutons Diffusion et Nouveau groupe (toujours sur tablette et PC)",
     "Fenêtres en verre (confirmations, outils, messages, installation) : tirez vers le bas pour fermer",
     "Fiche membre : la photo s'agrandit depuis la liste et y revient, et le retour retrouve le membre sur mobile",
