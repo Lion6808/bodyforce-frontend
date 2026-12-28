@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.26";
+const APP_VERSION = "2.14.27";
 
 const CHANGELOG = {
-  version: "2.14.26",
+  version: "2.14.27",
   date: "Décembre 2026",
   changes: [
+    "Menu « Plus » (3 points) : panneau en verre qui courbe la page sur ses bords (Android et Chrome)",
     "Barre du bas affinée et sélecteur Actifs / Total : la pastille devient une loupe de verre (pastille claire sur iPhone)",
     "Barre du bas : la pastille rouge devient translucide",
     "Messages sur téléphone : retrait des boutons Diffusion et Nouveau groupe (toujours sur tablette et PC)",

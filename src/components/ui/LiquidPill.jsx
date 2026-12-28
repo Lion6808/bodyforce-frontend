@@ -80,7 +80,8 @@ export default function LiquidPill({ left, width, trackWidth, trackHeight, over 
     loading
       .then((vaso) => {
         if (unmounted || !vaso) return;
-        const { createGlass } = vaso;        state.glass = createGlass(element, {
+        const { createGlass } = vaso;
+        state.glass = createGlass(element, {
           refraction: 1.4,
           frost: 0.1,
           dispersion: 0.5,

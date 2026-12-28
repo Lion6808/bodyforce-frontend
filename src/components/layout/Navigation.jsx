@@ -22,6 +22,7 @@ import {
   FaFilePdf,
 } from "react-icons/fa";
 import useGlassLens from "./useGlassLens";
+import GlassPanel from "../ui/GlassPanel";
 import LiquidPill from "../ui/LiquidPill";
 
 /**
@@ -232,16 +233,17 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
       {/* Backdrop du menu "Plus" */}
       {showMoreMenu && (
         <div
-          className="fixed inset-0 bg-black/25 dark:bg-black/40 z-40"
+          className="fixed inset-0 bg-black/10 dark:bg-black/25 z-40"
           onClick={() => setShowMoreMenu(false)}
         />
       )}
 
-      {/* Menu "Plus" (overflow) — verre liquide (.liquid-glass, App.css) */}
+      {/* Menu "Plus" (overflow) — verre à part (GlassPanel), sous les libellés */}
       {showMoreMenu && (
         <div className="fixed bottom-20 left-0 right-0 z-50 mx-auto w-[calc(100%-2rem)] max-w-md mb-2">
-          <div className="liquid-glass liquid-glass-menu rounded-3xl">
-            <div className="p-2">
+          <div className="relative isolate">
+            <GlassPanel />
+            <div className="relative p-2">
               {moreMenuItems.map((item) => {
                 const Icon = item.icon;
                 return (

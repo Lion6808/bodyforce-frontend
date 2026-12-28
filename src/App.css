@@ -1266,6 +1266,20 @@
 .dark .liquid-glass-menu {
   --glass-tint: rgba(17, 24, 39, 0.66);
 }
+/* Loupe vaso active (GlassPanel.jsx) : elle fait le flou et le liseré, il ne reste que la teinte */
+.liquid-glass-menu.is-glass {
+  --glass-tint: rgba(255, 255, 255, 0.5);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 10px 30px var(--glass-shadow);
+}
+.dark .liquid-glass-menu.is-glass {
+  --glass-tint: rgba(17, 24, 39, 0.5);
+}
+.liquid-glass-menu.is-glass::before {
+  content: none;
+}
 /* Liseré lumineux : vif en haut à gauche et en bas à droite, éteint entre les deux */
 .liquid-glass::before {
   content: "";
