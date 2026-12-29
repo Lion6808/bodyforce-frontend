@@ -91,6 +91,15 @@ const DRAG_THRESHOLD_PX = 8;
 /** Temps laissé à la loupe pour arriver sur l'icône avant que le nom de l'onglet se déplie */
 const NAME_DELAY_MS = 260;
 
+/** Marge intérieure de la barre à gauche et à droite */
+const BAR_PADDING_PX = 4;
+
+/** Écart entre la pastille et les bords de la barre : le même sur les quatre côtés */
+const PILL_INSET_PX = 4;
+
+/** Gonflement de la pastille pendant son déplacement : elle dépasse alors de la barre */
+const PILL_SWELL_PX = 8;
+
 /** Barre de navigation fixee en bas sur mobile avec menu "Plus" pour admin */
 export function BottomNavigationBar({ isAdmin, currentPath }) {
   const tabs = getBottomNavTabs(isAdmin);
@@ -225,7 +234,7 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
   // Pendant le glissement, la pastille est centrée sous le doigt sans sortir de la barre
   const pillLeft =
     drag && pill
-      ? Math.min(pill.trackWidth - pill.width - 8, Math.max(8, drag.x - pill.width / 2))
+      ? Math.min(pill.trackWidth - pill.width - BAR_PADDING_PX, Math.max(BAR_PADDING_PX, drag.x - pill.width / 2))
       : pill?.left;
 
   return (
@@ -282,7 +291,7 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
 
       {/* Barre d'onglets — pilule flottante en verre liquide, au-dessus du voile du menu */}
       {lens.filter}
-      <nav className="relative mx-auto w-[calc(100%-2rem)] max-w-md mb-3">
+      <nav className="relative z-50 mx-auto w-[calc(100%-2rem)] max-w-md mb-3">
         {/* Verre de la barre à part : posé sur <nav>, il masquerait la page à la loupe */}
         <div
           ref={navRef}
@@ -292,7 +301,8 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
         />
         <div
           ref={barRef}
-          className="relative isolate flex justify-around items-center h-[52px] px-2 touch-none select-none"
+          style={{ paddingInline: BAR_PADDING_PX }}
+          className="relative isolate flex items-center h-[52px] touch-none select-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -305,13 +315,22 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
               width={pill.width}
               trackWidth={pill.trackWidth}
               trackHeight={pill.trackHeight}
-              over={4}
-              cross={3}
+              over={BAR_PADDING_PX - PILL_INSET_PX}
+              cross={-PILL_INSET_PX}
+              swell={PILL_SWELL_PX}
+              held={dragging}
             />
           )}
-          {tabs.map((tab) => {
+          {/* Écarts égaux entre les onglets ; le premier et le dernier touchent la marge */}
+          {tabs.map((tab, index) => {
             const Icon = tab.icon;
             const active = tab.id === activeId;
+            const place =
+              index === 0
+                ? "grow justify-start"
+                : index === tabs.length - 1
+                  ? "grow justify-end"
+                  : "grow-[2] justify-center";
 
             return (
               <button
@@ -320,11 +339,11 @@ export function BottomNavigationBar({ isAdmin, currentPath }) {
                 aria-label={tab.name}
                 aria-current={active && !tab.isMore ? "page" : undefined}
                 aria-expanded={tab.isMore ? showMoreMenu : undefined}
-                className="flex items-center justify-center flex-1 h-full py-2 transition-all"
+                className={`flex items-center h-full py-2 transition-all ${place}`}
               >
                 <div
                   ref={active ? activeTabRef : undefined}
-                  className={`flex items-center justify-center h-11 min-w-[50px] px-2.5 rounded-full transition-transform duration-200 ${
+                  className={`flex items-center justify-center h-11 min-w-[40px] min-[360px]:min-w-[50px] px-2.5 rounded-full transition-transform duration-200 ${
                     drag && active ? "scale-110" : ""
                   }`}
                 >

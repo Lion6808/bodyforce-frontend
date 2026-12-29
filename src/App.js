@@ -83,12 +83,13 @@ function PageFallback() {
   );
 }
 
-const APP_VERSION = "2.14.27";
+const APP_VERSION = "2.14.28";
 
 const CHANGELOG = {
-  version: "2.14.27",
+  version: "2.14.28",
   date: "Décembre 2026",
   changes: [
+    "Barre du bas : la pastille tient dans la barre et gonfle quand elle se déplace ; elle glisse aussi quand le menu des 3 points est ouvert",
     "Menu « Plus » (3 points) : panneau en verre qui courbe la page sur ses bords (Android et Chrome)",
     "Barre du bas affinée et sélecteur Actifs / Total : la pastille devient une loupe de verre (pastille claire sur iPhone)",
     "Barre du bas : la pastille rouge devient translucide",
